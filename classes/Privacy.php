@@ -16,6 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class PUM_Privacy {
 
+	/**
+	 * Registers the privacy exporter, eraser and policy content hooks.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		add_filter( 'wp_privacy_personal_data_exporters', [ __CLASS__, 'register_exporter' ], 10 );
 		add_filter( 'wp_privacy_personal_data_erasers', [ __CLASS__, 'register_erasers' ], 10 );
@@ -23,6 +28,11 @@ class PUM_Privacy {
 		add_action( 'pum_save_popup', [ __CLASS__, 'clear_cookie_list' ] );
 	}
 
+	/**
+	 * Clears the cached cookie list so it is rebuilt after a popup is saved.
+	 *
+	 * @return void
+	 */
 	public static function clear_cookie_list() {
 		delete_option( 'pum_privacy_cookie_list' );
 	}

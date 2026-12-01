@@ -13,6 +13,11 @@ class PUM_Integration_Form_CalderaForms extends PUM_Abstract_Integration_Form {
 	 */
 	public $key = 'calderaforms';
 
+	/**
+	 * Hooks into the Caldera Forms submit-complete action to track form conversions.
+	 *
+	 * @return void
+	 */
 	public function __construct() {
 		add_action( 'caldera_forms_submit_complete', [ $this, 'on_success' ] );
 	}
