@@ -30,6 +30,11 @@ class PUM_Admin_Shortcode_UI {
 		self::init();
 	}
 
+	/**
+	 * Hooks up the shortcode UI once per request.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		if ( ! self::$initialized ) {
 			add_action( 'admin_init', [ __CLASS__, 'init_editor' ], 20 );

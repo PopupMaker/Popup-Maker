@@ -1167,6 +1167,13 @@ class PUM_Admin_Popups {
 		return $tabs;
 	}
 
+	/**
+	 * Finds a popup settings field definition by its ID.
+	 *
+	 * @param string $id Field ID.
+	 *
+	 * @return array<string,mixed>|false Field arguments, or false when no field matches.
+	 */
 	public static function get_field( $id ) {
 		$tabs = self::fields();
 

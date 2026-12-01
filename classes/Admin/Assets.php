@@ -75,6 +75,11 @@ class PUM_Admin_Assets {
 		add_action( $hook, $printer, $priority );
 	}
 
+	/**
+	 * Dequeues the MailChimp Integration admin script when an outdated version of that extension is active.
+	 *
+	 * @return void
+	 */
 	public static function fix_broken_extension_scripts() {
 
 		if ( wp_script_is( 'pum-mci-admin' ) && class_exists( 'PUM_MCI' ) && version_compare( PUM_MCI::$VER, '1.3.0', '<' ) && ! pum_is_settings_page() ) {
