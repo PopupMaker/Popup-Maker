@@ -44,7 +44,6 @@ class PUM_Admin_Ajax {
 			$_REQUEST,
 			[
 				'popupID' => 0,
-				'active'  => 1,
 			]
 		);
 
@@ -54,8 +53,8 @@ class PUM_Admin_Ajax {
 			wp_send_json_error( 'Invalid popup ID provided.' );
 		}
 
-		// Ensures active state is 0 or 1.
-		$enabled = intval( $args['enabled'] );
+		// Ensures enabled state was provided and is 0 or 1.
+		$enabled = isset( $args['enabled'] ) ? intval( $args['enabled'] ) : -1;
 		if ( ! in_array( $enabled, [ 0, 1 ], true ) ) {
 			wp_send_json_error( 'Invalid enabled state provided.' );
 		}
@@ -70,7 +69,7 @@ class PUM_Admin_Ajax {
 		$previous = $popup->get_meta( 'enabled' );
 
 		// If value is the same, bail now.
-		if ( $previous === $enabled ) {
+		if ( (int) $previous === $enabled ) {
 			wp_send_json_success();
 		}
 
@@ -78,8 +77,8 @@ class PUM_Admin_Ajax {
 		$results = $popup->update_meta( 'enabled', $enabled );
 
 		if ( false === $results ) {
-			wp_send_json_error( 'Error updating enabled state.' );
 			pum_log_message( "Error updating enabled state on $popup_id. Previous value: $previous. New value: $enabled" );
+			wp_send_json_error( 'Error updating enabled state.' );
 		} else {
 			wp_send_json_success();
 		}
