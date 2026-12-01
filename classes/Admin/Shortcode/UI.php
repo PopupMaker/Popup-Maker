@@ -262,7 +262,7 @@ class PUM_Admin_Shortcode_UI {
 		$post_id   = isset( $_REQUEST['post_id'] ) ? intval( $_REQUEST['post_id'] ) : null;
 
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return esc_html__( 'You do not have access to preview this post.', 'popup-maker' );
+			wp_send_json_error( esc_html__( 'You do not have access to preview this post.', 'popup-maker' ) );
 		}
 
 		/** @var PUM_Shortcode $shortcode */
