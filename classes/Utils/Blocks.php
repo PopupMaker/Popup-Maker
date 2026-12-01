@@ -39,7 +39,7 @@ class PUM_Utils_Blocks {
 
 			if ( '/*' === substr( $search_name, -2 ) ) {
 				// Wildcard like 'pum/*' matches any block sharing the prefix.
-				$prefix = substr( $search_name, 0, -1 );
+				$prefix  = substr( $search_name, 0, -1 );
 				$matches = '' !== $block_name && 0 === strpos( $block_name, $prefix );
 			} else {
 				$matches = $search_name === $block_name;

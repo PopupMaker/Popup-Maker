@@ -488,8 +488,8 @@ class PUM_Admin_Helpers {
 	 * @return array<string, true> Detected integration slugs.
 	 */
 	public static function get_detected_integrations() {
-		$tiered      = self::detect_integrations();
-		$flat        = [];
+		$tiered = self::detect_integrations();
+		$flat   = [];
 
 		foreach ( $tiered as $categories ) {
 			foreach ( $categories as $platforms ) {
