@@ -51,18 +51,18 @@ class PUM_Admin_Ajax {
 		// Ensures Popup ID is an int and not 0.
 		$popup_id = intval( $args['popupID'] );
 		if ( 0 === $popup_id ) {
-			wp_send_json_error( 'Invalid popup ID provided.' );
+			wp_send_json_error( __( 'Invalid popup ID provided.', 'popup-maker' ) );
 		}
 
 		// Ensures active state is 0 or 1.
 		$enabled = intval( $args['enabled'] );
 		if ( ! in_array( $enabled, [ 0, 1 ], true ) ) {
-			wp_send_json_error( 'Invalid enabled state provided.' );
+			wp_send_json_error( __( 'Invalid enabled state provided.', 'popup-maker' ) );
 		}
 
 		// Dissallow if user cannot edit this popup.
 		if ( ! current_user_can( 'edit_post', $popup_id ) ) {
-			wp_send_json_error( 'You do not have permission to edit this popup.' );
+			wp_send_json_error( __( 'You do not have permission to edit this popup.', 'popup-maker' ) );
 		}
 
 		// Get our popup and previous value.
@@ -78,7 +78,7 @@ class PUM_Admin_Ajax {
 		$results = $popup->update_meta( 'enabled', $enabled );
 
 		if ( false === $results ) {
-			wp_send_json_error( 'Error updating enabled state.' );
+			wp_send_json_error( __( 'Error updating enabled state.', 'popup-maker' ) );
 			pum_log_message( "Error updating enabled state on $popup_id. Previous value: $previous. New value: $enabled" );
 		} else {
 			wp_send_json_success();
