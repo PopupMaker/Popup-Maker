@@ -38,6 +38,13 @@ class PUM_Newsletter_Providers {
 		return self::$instance;
 	}
 
+	/**
+	 * Registers a newsletter provider by its ID.
+	 *
+	 * @param PUM_Abstract_Provider $provider Provider to register.
+	 *
+	 * @return void
+	 */
 	public function add_provider( PUM_Abstract_Provider $provider ) {
 		$this->providers[ $provider->id ] = $provider;
 	}
@@ -49,6 +56,11 @@ class PUM_Newsletter_Providers {
 		return $this->providers;
 	}
 
+	/**
+	 * Returns registered providers as a name => ID list for select fields.
+	 *
+	 * @return array<string,string>
+	 */
 	public static function selectlist() {
 		$selectlist = [];
 
