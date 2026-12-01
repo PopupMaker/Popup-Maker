@@ -1,4 +1,5 @@
 import apiFetch, { type APIFetchOptions } from '@wordpress/api-fetch';
+import { __ } from '@popup-maker/i18n';
 
 export const restBase = 'popup-maker/v2';
 
@@ -110,12 +111,13 @@ export const fetchFromWPApi = async < T extends any = any >(
 			}
 
 			// For other errors, throw generic error
-			const message = wpError.message || 'API request failed';
+			const message =
+				wpError.message || __( 'API request failed', 'popup-maker' );
 			throw new Error( message );
 		}
 
 		// Fallback error
-		throw new Error( 'Unknown error occurred' );
+		throw new Error( __( 'Unknown error occurred', 'popup-maker' ) );
 	}
 };
 
