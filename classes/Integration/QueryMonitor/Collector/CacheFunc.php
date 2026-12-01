@@ -16,10 +16,20 @@ class CacheFunc extends QM_Collector {
 
 	public $id = 'cache-func';
 
+	/**
+	 * Gets the collector name shown in Query Monitor.
+	 *
+	 * @return string
+	 */
 	public function name() {
 		return __( 'Function Cache', 'popup-maker' );
 	}
 
+	/**
+	 * Collects the function cache statistics.
+	 *
+	 * @return void
+	 */
 	public function process() {
 		$stats = \PopupMaker\cacheit( 'get_cacheit_counts' );
 

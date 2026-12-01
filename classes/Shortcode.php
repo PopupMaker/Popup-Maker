@@ -118,12 +118,22 @@ abstract class PUM_Shortcode {
 	 */
 	abstract public function handler( $atts, $content = null );
 
+	/**
+	 * Gets the shortcode tabs, supporting both version 1 sections and version 2 tabs.
+	 *
+	 * @return array<string,string>
+	 */
 	public function _tabs() { // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
 		$tabs = $this->version < 2 && method_exists( $this, 'sections' ) ? $this->sections() : $this->tabs();
 
 		return apply_filters( 'pum_shortcode_tabs', $tabs, $this->tag() );
 	}
 
+	/**
+	 * Gets the shortcode subtabs, filling in a default for tabs that do not define any.
+	 *
+	 * @return array<string,array<string,string>>
+	 */
 	public function _subtabs() { // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
 		$subtabs = $this->version >= 2 && method_exists( $this, 'subtabs' ) ? $this->subtabs() : [];
 

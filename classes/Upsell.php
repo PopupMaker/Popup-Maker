@@ -1086,6 +1086,11 @@ class PUM_Upsell {
 		return $data;
 	}
 
+	/**
+	 * Outputs the add-on and upgrade tabs shown above the popup and popup theme list tables.
+	 *
+	 * @return void
+	 */
 	public static function display_addon_tabs() {
 		// Get labels for the Popup and Popup Theme post types.
 		$popup_labels = (array) get_post_type_labels( get_post_type_object( plugin( 'PostTypes' )->get_type_key( 'popup' ) ) );

@@ -1233,6 +1233,13 @@ class PUM_Admin_Themes {
 		return $fields;
 	}
 
+	/**
+	 * Adds legacy theme fields from outdated extensions as HTML fields in the matching theme sections.
+	 *
+	 * @param array<string,mixed> $fields Theme editor fields.
+	 *
+	 * @return array<string,mixed>
+	 */
 	public static function append_deprecated_fields( $fields = [] ) {
 		global $post;
 
@@ -1293,6 +1300,13 @@ class PUM_Admin_Themes {
 		return $fields;
 	}
 
+	/**
+	 * Cleans up legacy theme field markup by removing the "Background" heading and fixing the opacity fields.
+	 *
+	 * @param string $content Legacy field markup.
+	 *
+	 * @return string
+	 */
 	public static function fix_deprecated_fields( $content = '' ) {
 
 		// Remove "Background" heading.
