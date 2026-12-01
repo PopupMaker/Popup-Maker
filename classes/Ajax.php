@@ -32,6 +32,13 @@ class PUM_Ajax {
 		exit;
 	}
 
+	/**
+	 * Reads a file's contents, returning an empty string when the path is not a readable file.
+	 *
+	 * @param string $path Path to the file.
+	 *
+	 * @return string
+	 */
 	public static function get_file( $path ) {
 
 		if ( function_exists( 'realpath' ) ) {

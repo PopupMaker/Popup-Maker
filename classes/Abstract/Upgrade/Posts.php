@@ -77,9 +77,21 @@ abstract class PUM_Abstract_Upgrade_Posts extends PUM_Abstract_Upgrade implement
 	 */
 	public $prefetch_ids = true;
 
+	/**
+	 * Initializes the upgrade.
+	 *
+	 * @param mixed $data Optional upgrade data.
+	 *
+	 * @return void
+	 */
 	public function init( $data = null ) {
 	}
 
+	/**
+	 * Counts the posts to migrate, and stores their IDs when prefetching is enabled.
+	 *
+	 * @return void
+	 */
 	public function pre_fetch() {
 		$total_to_migrate = $this->get_total_count();
 

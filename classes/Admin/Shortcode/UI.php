@@ -253,6 +253,11 @@ class PUM_Admin_Shortcode_UI {
 		);
 	}
 
+	/**
+	 * AJAX handler that renders a shortcode preview for the shortcode UI.
+	 *
+	 * @return string|void Error message when the user cannot edit the post, otherwise ends the request with a JSON response.
+	 */
 	public static function do_shortcode() {
 
 		check_ajax_referer( 'pum-shortcode-ui-nonce', 'nonce' );

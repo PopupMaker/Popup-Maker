@@ -1274,6 +1274,11 @@ class PUM_AssetCache {
 		return true;
 	}
 
+	/**
+	 * Localizes registered script variables onto the bundled popup-maker-site script when the asset cache is enabled.
+	 *
+	 * @return void
+	 */
 	public static function localize_bundled_scripts() {
 		if ( ! self::enabled() ) {
 			return;

@@ -277,6 +277,13 @@ class PUM_ConditionCallbacks {
 		return false;
 	}
 
+	/**
+	 * Checks whether the current post is of the given post type.
+	 *
+	 * @param string $post_type Post type name.
+	 *
+	 * @return bool
+	 */
 	public static function is_post_type( $post_type ) {
 		global $post;
 		return is_object( $post ) && isset( $post->post_type ) && ( is_singular( $post_type ) || $post->post_type === $post_type );
