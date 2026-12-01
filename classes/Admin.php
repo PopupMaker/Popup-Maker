@@ -8,6 +8,11 @@
 
 class PUM_Admin {
 
+	/**
+	 * Initializes the admin area, registering admin-only components on admin requests and shared hooks on all requests.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		PUM_Admin_BlockEditor::init();
 		self::register_request_actions();

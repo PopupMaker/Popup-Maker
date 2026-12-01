@@ -138,6 +138,11 @@ class PUM_Admin_Subscribers {
 		return $list_table;
 	}
 
+	/**
+	 * Adds the screen options once the subscribers admin page has been registered.
+	 *
+	 * @return void
+	 */
 	public static function after_page_registration() {
 		if ( empty( PUM_Admin_Pages::$pages['subscribers'] ) ) {
 			return;
@@ -146,6 +151,11 @@ class PUM_Admin_Subscribers {
 		add_action( 'load-' . PUM_Admin_Pages::$pages['subscribers'], [ 'PUM_Admin_Subscribers', 'load_user_list_table_screen_options' ] );
 	}
 
+	/**
+	 * Registers the "Subscribers Per Page" screen option.
+	 *
+	 * @return void
+	 */
 	public static function load_user_list_table_screen_options() {
 		add_screen_option(
 			'per_page',

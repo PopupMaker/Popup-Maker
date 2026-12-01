@@ -60,6 +60,14 @@ class RestAPI extends Controller {
 		( new \PopupMaker\RestAPI\Notifications() )->register_routes();
 	}
 
+	/**
+	 * Registers the data_version REST field for a post type.
+	 *
+	 * @param string $post_type         Post type key.
+	 * @param string $update_permission Capability required to update the field.
+	 *
+	 * @return void
+	 */
 	protected function register_data_version_field( $post_type, $update_permission ) {
 		register_rest_field( $post_type, 'data_version', [
 			'get_callback'        => function ( $obj ) {
