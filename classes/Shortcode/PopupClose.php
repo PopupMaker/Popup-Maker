@@ -28,14 +28,29 @@ class PUM_Shortcode_PopupClose extends PUM_Shortcode {
 		return 'popup_close';
 	}
 
+	/**
+	 * How the shortcode is labeled in the UI.
+	 *
+	 * @return string
+	 */
 	public function label() {
 		return __( 'Popup Close Button', 'popup-maker' );
 	}
 
+	/**
+	 * Description of the shortcode shown in the UI.
+	 *
+	 * @return string
+	 */
 	public function description() {
 		return __( 'Make text or html a close trigger for your popup.', 'popup-maker' );
 	}
 
+	/**
+	 * Labels for the shortcode's inner content field.
+	 *
+	 * @return array<string,string>
+	 */
 	public function inner_content_labels() {
 		return [
 			'label'       => __( 'Content', 'popup-maker' ),
@@ -43,10 +58,20 @@ class PUM_Shortcode_PopupClose extends PUM_Shortcode {
 		];
 	}
 
+	/**
+	 * Limit this shortcode UI to specific post types.
+	 *
+	 * @return string[]
+	 */
 	public function post_types() {
 		return [ 'popup' ];
 	}
 
+	/**
+	 * Array of fields by tab.
+	 *
+	 * @return array
+	 */
 	public function fields() {
 		return [
 			'general' => [
