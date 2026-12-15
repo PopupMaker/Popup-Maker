@@ -33,6 +33,15 @@ class PUM_Shortcode_Preview_Security_Test extends WP_Ajax_UnitTestCase {
 		$response = $this->preview( '[popup_close][pum_test_side_effect][/popup_close]' );
 		$this->assertTrue( $response['success'] );
 		$this->assertSame( 0, $this->calls );
+		$this->assertStringContainsString( '[pum_test_side_effect]', $response['data'] );
+	}
+
+	public function test_trusted_editor_can_preview_nested_shortcodes() {
+		$this->_setRole( 'administrator' );
+		$response = $this->preview( '[popup_close][pum_test_side_effect][/popup_close]' );
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( 1, $this->calls );
+		$this->assertStringContainsString( 'unexpected', $response['data'] );
 	}
 
 	public function test_valid_preview_still_renders() {

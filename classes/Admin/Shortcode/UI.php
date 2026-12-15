@@ -290,10 +290,15 @@ class PUM_Admin_Shortcode_UI {
 		}
 
 		/** @var string $content Rendered shortcode content. */
-		$restrict_preview = static function ( $output, $shortcode_tag ) use ( $tag ) {
-			return $shortcode_tag === $tag ? $output : '';
+		$restrict_preview = static function ( $output, $shortcode_tag, $attributes, $shortcode_match ) use ( $tag ) {
+			if ( $shortcode_tag === $tag || current_user_can( 'unfiltered_html' ) ) {
+				return $output;
+			}
+
+			// Keep nested shortcode text visible without running untrusted callbacks.
+			return esc_html( $shortcode_match[0] );
 		};
-		add_filter( 'pre_do_shortcode_tag', $restrict_preview, 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', $restrict_preview, 10, 4 );
 		try {
 			$content = PUM_Helpers::do_shortcode( $shortcode );
 		} finally {
