@@ -104,6 +104,30 @@ class PUM_Admin_Ajax {
 		$include     = isset( $_REQUEST['include'] ) ? wp_parse_id_list( wp_unslash( $_REQUEST['include'] ) ) : [];
 		$exclude     = isset( $_REQUEST['exclude'] ) ? wp_parse_id_list( wp_unslash( $_REQUEST['exclude'] ) ) : [];
 
+		$post_type = ! empty( $_REQUEST['object_key'] ) ? sanitize_key( wp_unslash( $_REQUEST['object_key'] ) ) : 'post';
+		$taxonomy  = ! empty( $_REQUEST['object_key'] ) ? sanitize_key( wp_unslash( $_REQUEST['object_key'] ) ) : 'category';
+
+		// A nonce proves request intent, not access to the requested object type.
+		switch ( $object_type ) {
+			case 'post_type':
+				$object = get_post_type_object( $post_type );
+				if ( ! $object || ! current_user_can( $object->cap->edit_posts ) || ( 'attachment' === $post_type && ! current_user_can( 'upload_files' ) ) ) {
+					wp_send_json_error();
+				}
+				break;
+			case 'taxonomy':
+				$object = get_taxonomy( $taxonomy );
+				if ( ! $object || ! current_user_can( $object->cap->assign_terms ) ) {
+					wp_send_json_error();
+				}
+				break;
+			case 'user':
+				if ( ! current_user_can( 'list_users' ) ) {
+					wp_send_json_error();
+				}
+				break;
+		}
+
 		if ( ! empty( $include ) ) {
 			$exclude = array_merge( $include, $exclude );
 		}
@@ -127,10 +151,8 @@ class PUM_Admin_Ajax {
 		} else {
 			switch ( $object_type ) {
 				case 'post_type':
-					$post_type = ! empty( $_REQUEST['object_key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['object_key'] ) ) : 'post';
-
 					if ( ! empty( $include ) ) {
-						$include_query = PUM_Helpers::post_type_selectlist_query(
+						$include_query = PUM_Helpers::object_search_post_type_query(
 							$post_type,
 							[
 								'post__in'       => $include,
@@ -149,7 +171,7 @@ class PUM_Admin_Ajax {
 						$results['total_count'] += (int) $include_query['total_count'];
 					}
 
-					$query = PUM_Helpers::post_type_selectlist_query(
+					$query = PUM_Helpers::object_search_post_type_query(
 						$post_type,
 						[
 							's'              => ! empty( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : null,
@@ -171,8 +193,6 @@ class PUM_Admin_Ajax {
 					break;
 
 				case 'taxonomy':
-					$taxonomy = ! empty( $_REQUEST['object_key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['object_key'] ) ) : 'category';
-
 					if ( ! empty( $include ) ) {
 						$include_query = PUM_Helpers::taxonomy_selectlist_query(
 							$taxonomy,

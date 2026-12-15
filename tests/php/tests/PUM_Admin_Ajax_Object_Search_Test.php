@@ -71,6 +71,32 @@ class PUM_Admin_Ajax_Object_Search_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * Contributors cannot enumerate protected types or taxonomies with a valid nonce.
+	 */
+	public function test_contributor_cannot_search_popups() {
+		$this->_setRole( 'contributor' );
+		$_POST = [
+			'nonce'       => wp_create_nonce( 'pum_ajax_object_search_nonce' ),
+			'object_type' => 'post_type',
+			'object_key'  => 'popup',
+		];
+		$this->assertFalse( $this->dispatch_object_search_request()['success'] );
+	}
+
+	/**
+	 * Non-public navigation terms require their own assignment capability.
+	 */
+	public function test_contributor_cannot_search_navigation_terms() {
+		$this->_setRole( 'contributor' );
+		$_POST = [
+			'nonce'       => wp_create_nonce( 'pum_ajax_object_search_nonce' ),
+			'object_type' => 'taxonomy',
+			'object_key'  => 'nav_menu',
+		];
+		$this->assertFalse( $this->dispatch_object_search_request()['success'] );
+	}
+
+	/**
 	 * Dispatch object search and decode its JSON response.
 	 *
 	 * @return array<string,mixed>
