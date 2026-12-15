@@ -94,6 +94,9 @@ class PUM_Admin_Ajax {
 		if ( ! isset( $_REQUEST['nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_REQUEST['nonce'] ) ), 'pum_ajax_object_search_nonce' ) ) {
 			wp_send_json_error();
 		}
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error();
+		}
 
 		$results = [
 			'items'       => [],

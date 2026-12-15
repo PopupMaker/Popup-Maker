@@ -84,6 +84,19 @@ class PUM_Admin_Ajax_Object_Search_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * A valid nonce alone does not grant access to the search endpoint.
+	 */
+	public function test_subscriber_cannot_search_with_valid_nonce() {
+		$this->_setRole( 'subscriber' );
+		$_POST = [
+			'nonce'       => wp_create_nonce( 'pum_ajax_object_search_nonce' ),
+			'object_type' => 'post_type',
+			'object_key'  => 'post',
+		];
+		$this->assertFalse( $this->dispatch_object_search_request()['success'] );
+	}
+
+	/**
 	 * Non-public navigation terms require their own assignment capability.
 	 */
 	public function test_contributor_cannot_search_navigation_terms() {
