@@ -68,6 +68,10 @@ class PUM_Newsletters {
 	 */
 	public static function ajax_request() {
 		self::$errors = new WP_Error();
+		if ( self::submission_rate_limited() ) {
+			self::$errors->add( 'rate_limited', __( 'Too many requests. Please try again later.', 'popup-maker' ) );
+			wp_send_json_error( [ 'errors' => self::prepare_errors( self::$errors ) ] );
+		}
 
 		// Ignored because this form is shown on heavily cached pages to non-logged in users primarily. Values will be sanitized before usage.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -123,6 +127,43 @@ class PUM_Newsletters {
 		}
 		// Don't let it keep going.
 		die();
+	}
+
+	/**
+	 * Limit repeated public requests from one network address.
+	 *
+	 * @return bool Whether the visitor has reached the limit.
+	 */
+	private static function submission_rate_limited() {
+		/**
+		 * Filters the public newsletter submission rate limit.
+		 *
+		 * Set max to zero to disable this best-effort limit.
+		 *
+		 * @param array $limits Maximum requests and window in seconds.
+		 */
+		$limits = apply_filters(
+			'popup_maker/newsletter/rate_limit',
+			[
+				'max'    => 30,
+				'window' => 10 * MINUTE_IN_SECONDS,
+			]
+		);
+		$max    = isset( $limits['max'] ) ? (int) $limits['max'] : 0;
+		$window = isset( $limits['window'] ) ? (int) $limits['window'] : 0;
+		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		if ( $max < 1 || $window < 1 || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		$key   = 'pum_sub_rl_' . wp_hash( $ip );
+		$count = (int) get_transient( $key );
+		if ( $count >= $max ) {
+			return true;
+		}
+		set_transient( $key, $count + 1, $window );
+		return false;
 	}
 
 	/**
