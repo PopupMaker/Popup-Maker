@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Security**
+
+-   Added permission checks to object searches & prevented unpublished or password-protected popups from loading on the frontend.
+-   Added nonce checks to legacy upgrades & restricted which shortcodes can run in previews.
+-   Added rate limits to subscription forms to reduce spam.
+-   Subscription forms now show the same success message for new and existing subscribers.
+
 ## v1.25.0 - 2026-09-10
 
 **Security**
