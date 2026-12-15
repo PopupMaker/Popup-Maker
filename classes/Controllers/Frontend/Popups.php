@@ -288,11 +288,19 @@ class Popups extends Controller {
 	/**
 	 * Enqueues popup
 	 *
-	 * @param Popup $popup
+	 * @param Popup $popup Popup model.
+	 * @param bool  $preview Whether an authorized editor is requesting a preview.
 	 *
 	 * @return void
 	 */
-	public function preload_popup( $popup ) {
+	public function preload_popup( $popup, $preview = false ) {
+		// Preview callers validate their nonce or builder context before reaching here.
+		$is_preview = true === $preview && current_user_can( 'edit_post', $popup->ID );
+
+		if ( ! $is_preview && ( ! $popup->is_published() || post_password_required( $popup->ID ) ) ) {
+			return;
+		}
+
 		// Bail early if the popup is preloaded already.
 		if ( in_array( $popup->ID, $this->enqueued, true ) ) {
 			return;

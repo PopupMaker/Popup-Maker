@@ -528,7 +528,7 @@ class Builders extends Controller {
 			return;
 		}
 
-		$popups->preload_popup( $popup );
+		$popups->preload_popup( $popup, true );
 		wp_enqueue_style( 'popup-maker-builder-preview' );
 		wp_enqueue_script( 'popup-maker-builder-preview' );
 	}
