@@ -111,18 +111,29 @@ class PUM_Admin_Upgrades {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 
-		if ( ! ( defined( 'DOING_AJAX' ) && DOING_AJAX && isset( $_REQUEST['action'] ) && 'pum_trigger_upgrades' === $_REQUEST['action'] ) && 'pum-upgrades' !== $page ) {
+		if ( ! ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'pum_trigger_upgrades' === $_REQUEST['action'] ) && 'pum-upgrades' !== $page ) {
+			return;
+		}
+
+		if ( ! current_user_can( $this->required_cap ) ) {
+			return;
+		}
+
+		$is_ajax = wp_doing_ajax();
+		if ( $is_ajax && ! check_ajax_referer( 'pum_trigger_upgrades', 'nonce', false ) ) {
 			return;
 		}
 
 		$this->doing_upgrades = true;
 
-		$action    = isset( $_REQUEST['pum-upgrade'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['pum-upgrade'] ) ) : $this->get_pum_db_ver() + 1;
-		$step      = isset( $_REQUEST['step'] ) ? absint( $_REQUEST['step'] ) : 1;
-		$total     = isset( $_REQUEST['total'] ) ? absint( $_REQUEST['total'] ) : false;
-		$custom    = isset( $_REQUEST['custom'] ) ? absint( $_REQUEST['custom'] ) : 0;
-		$number    = isset( $_REQUEST['number'] ) ? absint( $_REQUEST['number'] ) : 100;
-		$completed = isset( $_REQUEST['completed'] ) ? absint( $_REQUEST['completed'] ) : false;
+		$args      = $is_ajax ? wp_unslash( $_REQUEST ) : $this->maybe_resume_upgrade();
+		$args      = is_array( $args ) ? $args : [];
+		$action    = isset( $args['pum-upgrade'] ) ? sanitize_text_field( $args['pum-upgrade'] ) : $this->get_pum_db_ver() + 1;
+		$step      = isset( $args['step'] ) ? absint( $args['step'] ) : 1;
+		$total     = isset( $args['total'] ) ? absint( $args['total'] ) : false;
+		$custom    = isset( $args['custom'] ) ? absint( $args['custom'] ) : 0;
+		$number    = isset( $args['number'] ) ? max( 1, absint( $args['number'] ) ) : 100;
+		$completed = isset( $args['completed'] ) ? absint( $args['completed'] ) : false;
 		$steps     = ceil( $total / $number );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -141,7 +152,9 @@ class PUM_Admin_Upgrades {
 			'number'      => $number,
 			'completed'   => $completed,
 		];
-		update_option( 'pum_doing_upgrade', $this->upgrade_args );
+		if ( $is_ajax ) {
+			update_option( 'pum_doing_upgrade', $this->upgrade_args );
+		}
 	}
 
 	/**
@@ -246,6 +259,8 @@ class PUM_Admin_Upgrades {
 		if ( ! current_user_can( $this->required_cap ) ) {
 			wp_die( esc_html__( 'You do not have permission to do upgrades', 'popup-maker' ), esc_html__( 'Error', 'popup-maker' ), [ 'response' => 403 ] );
 		}
+
+		check_ajax_referer( 'pum_trigger_upgrades', 'nonce' );
 
 		$deprecated_ver = get_site_option( 'popmake_version', false );
 		$current_ver    = get_option( 'pum_ver', $deprecated_ver );
@@ -582,8 +597,8 @@ class PUM_Admin_Upgrades {
 
 						$.ajax({
 									url: ajaxurl,
-									data: $.extend({action: 'pum_trigger_upgrades'}, args),
-									type: 'GET',
+									data: $.extend({}, args, {action: 'pum_trigger_upgrades', nonce: <?php echo wp_json_encode( wp_create_nonce( 'pum_trigger_upgrades' ) ); ?>}),
+									type: 'POST',
 									dataType: 'json'
 								})
 								.done(function (response) {
