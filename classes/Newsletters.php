@@ -76,6 +76,19 @@ class PUM_Newsletters {
 		// Ignored because this form is shown on heavily cached pages to non-logged in users primarily. Values will be sanitized before usage.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$values = isset( $_REQUEST['values'] ) ? wp_unslash( $_REQUEST['values'] ) : [];
+		$email  = is_array( $values ) && isset( $values['email'] ) ? $values['email'] : null;
+		if ( null === $email && is_array( $values ) ) {
+			foreach ( $values as $key => $value ) {
+				if ( is_string( $key ) && 'email' === strtolower( $key ) ) {
+					$email = $value;
+					break;
+				}
+			}
+		}
+		if ( is_string( $email ) && self::email_rate_limited( $email ) ) {
+			self::$errors->add( 'rate_limited', __( 'Too many requests. Please try again later.', 'popup-maker' ) );
+			wp_send_json_error( [ 'errors' => self::prepare_errors( self::$errors ) ] );
+		}
 
 		if ( empty( $values['popup_id'] ) && ! empty( $values['pum_form_popup_id'] ) ) {
 			$values['popup_id'] = absint( $values['pum_form_popup_id'] );
@@ -167,6 +180,45 @@ class PUM_Newsletters {
 	}
 
 	/**
+	 * Limit repeated attempts for the same email, including from different IPs.
+	 *
+	 * @param string $email Submitted address.
+	 * @return bool Whether the address has reached the limit.
+	 */
+	private static function email_rate_limited( $email ) {
+		$email = strtolower( sanitize_email( $email ) );
+		if ( ! is_email( $email ) ) {
+			return false;
+		}
+
+		/**
+		 * Filters the per-address newsletter limit; set max to zero to disable it.
+		 *
+		 * @param array $limits Maximum requests and window in seconds.
+		 */
+		$limits = apply_filters(
+			'popup_maker/newsletter/email_rate_limit',
+			[
+				'max'    => 5,
+				'window' => 10 * MINUTE_IN_SECONDS,
+			]
+		);
+		$max    = isset( $limits['max'] ) ? (int) $limits['max'] : 0;
+		$window = isset( $limits['window'] ) ? (int) $limits['window'] : 0;
+		if ( $max < 1 || $window < 1 ) {
+			return false;
+		}
+
+		$key   = 'pum_sub_em_' . wp_hash( $email );
+		$count = (int) get_transient( $key );
+		if ( $count >= $max ) {
+			return true;
+		}
+		set_transient( $key, $count + 1, $window );
+		return false;
+	}
+
+	/**
 	 * Process and send error messages.
 	 *
 	 * Optionally pass extra data to send back to front end.
@@ -243,8 +295,11 @@ class PUM_Newsletters {
 			$defaults
 		);
 
+		// Cross-site browser submissions must not change the current user's subscription state.
+		$cross_site = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) && 'cross-site' === strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) );
+
 		$data['uuid']       = sanitize_text_field( $data['uuid'] );
-		$data['user_id']    = get_current_user_id();
+		$data['user_id']    = $cross_site ? 0 : get_current_user_id();
 		$data['popup_id']   = absint( $data['popup_id'] );
 		$data['email']      = sanitize_email( $data['email'] );
 		$data['email_hash'] = md5( $data['email'] );
@@ -255,8 +310,8 @@ class PUM_Newsletters {
 
 		$subscriber_id = PUM_DB_Subscribers::instance()->insert( $data );
 
-		if ( is_user_logged_in() && $subscriber_id ) {
-			update_user_meta( get_current_user_id(), 'pum_subscribed', true );
+		if ( $data['user_id'] && $subscriber_id ) {
+			update_user_meta( $data['user_id'], 'pum_subscribed', true );
 		}
 	}
 
