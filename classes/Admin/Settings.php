@@ -422,12 +422,6 @@ class PUM_Admin_Settings {
 								'type'  => 'text',
 								'std'   => __( 'Error occurred when subscribing. Please try again.', 'popup-maker' ),
 							],
-							'default_already_subscribed_message' => [
-								'label' => __( 'Already Subscribed Message', 'popup-maker' ),
-								'desc'  => __( 'Displays when the user is already subscribed.', 'popup-maker' ),
-								'type'  => 'text',
-								'std'   => __( 'You are already a subscriber.', 'popup-maker' ),
-							],
 							'default_consent_required_message' => [
 								'label' => __( 'Consent Required Message', 'popup-maker' ),
 								'desc'  => __( 'Displays when the user needs to give consent.', 'popup-maker' ),

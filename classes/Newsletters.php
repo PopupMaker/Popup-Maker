@@ -131,11 +131,9 @@ class PUM_Newsletters {
 		} else {
 			do_action( 'pum_sub_form_success', $values );
 
-			if ( $already_subscribed ) {
-				$response['already_subscribed'] = true;
-			}
-
-			$response['message'] = pum_get_newsletter_provider_message( $values['provider'], $already_subscribed ? 'already_subscribed' : 'success', $values );
+			// Do not disclose whether an address is already on a provider's list.
+			unset( $response['already_subscribed'] );
+			$response['message'] = pum_get_newsletter_provider_message( $values['provider'], 'success', $values );
 			self::send_success( $response );
 		}
 		// Don't let it keep going.

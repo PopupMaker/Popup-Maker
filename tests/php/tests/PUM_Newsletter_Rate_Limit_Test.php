@@ -5,6 +5,7 @@
 class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	private $old_ip;
 	private $overrides = 0;
+	private $simulate_existing = false;
 
 	public function set_up() {
 		parent::set_up();
@@ -47,8 +48,15 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 		++$this->overrides;
 	}
 
-	public function already_subscribed( $values, &$response, &$errors ) {
-		$errors->add( 'already_subscribed', 'Already subscribed.' );
+	public function simulate_provider( $values, &$response, &$errors ) {
+		if ( $this->simulate_existing ) {
+			$response['already_subscribed'] = true;
+			$errors->add( 'already_subscribed', 'Already subscribed.' );
+		}
+	}
+
+	public function no_limit() {
+		return [ 'max' => 0, 'window' => 600 ];
 	}
 
 	public function test_repeated_public_submissions_are_throttled() {
@@ -72,19 +80,27 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 		$this->assertSame( 1, $this->overrides );
 	}
 
-	public function test_existing_already_subscribed_response_is_preserved() {
+	public function test_existing_and_new_addresses_receive_the_same_response() {
 		remove_filter( 'pum_sub_form_validation', [ $this, 'stop_before_provider' ], 999 );
 		remove_action( 'pum_sub_form_success', [ 'PUM_Newsletters', 'record_submission' ], 0 );
-		add_action( 'pum_sub_form_submission', [ $this, 'already_subscribed' ], 10, 3 );
+		remove_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'limit' ] );
+		add_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'no_limit' ] );
+		add_filter( 'popup_maker/newsletter/email_rate_limit', [ $this, 'no_limit' ] );
+		add_action( 'pum_sub_form_submission', [ $this, 'simulate_provider' ], 10, 3 );
 		wp_set_current_user( 0 );
 		$_POST = [ 'values' => [ 'email' => 'test@example.org', 'provider' => 'none' ] ];
 		try {
-			$response = $this->submit();
-			$this->assertTrue( $response['success'] );
-			$this->assertTrue( $response['data']['already_subscribed'] );
-			$this->assertNotEmpty( $response['data']['message'] );
+			$new = $this->submit();
+			$this->simulate_existing = true;
+			$existing = $this->submit();
+			$this->assertTrue( $new['success'] );
+			$this->assertSame( $new, $existing );
+			$this->assertArrayNotHasKey( 'already_subscribed', $existing['data'] );
 		} finally {
-			remove_action( 'pum_sub_form_submission', [ $this, 'already_subscribed' ], 10 );
+			remove_action( 'pum_sub_form_submission', [ $this, 'simulate_provider' ], 10 );
+			remove_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'no_limit' ] );
+			remove_filter( 'popup_maker/newsletter/email_rate_limit', [ $this, 'no_limit' ] );
+			add_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'limit' ] );
 			add_action( 'pum_sub_form_success', [ 'PUM_Newsletters', 'record_submission' ], 0 );
 			add_filter( 'pum_sub_form_validation', [ $this, 'stop_before_provider' ], 999 );
 		}
