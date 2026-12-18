@@ -54,7 +54,7 @@ class PUM_Admin_Ajax {
 		}
 
 		// Ensures enabled state was provided and is 0 or 1.
-		$enabled = isset( $args['enabled'] ) ? intval( $args['enabled'] ) : -1;
+		$enabled = isset( $args['enabled'] ) && is_scalar( $args['enabled'] ) && in_array( (string) $args['enabled'], [ '0', '1' ], true ) ? (int) $args['enabled'] : -1;
 		if ( ! in_array( $enabled, [ 0, 1 ], true ) ) {
 			wp_send_json_error( __( 'Invalid enabled state provided.', 'popup-maker' ) );
 		}
@@ -68,8 +68,8 @@ class PUM_Admin_Ajax {
 		$popup    = pum_get_popup( $popup_id );
 		$previous = $popup->get_meta( 'enabled' );
 
-		// If value is the same, bail now.
-		if ( (int) $previous === $enabled ) {
+		// If value is the same, bail now. A missing value ('' or false) is not a stored state, so it still gets written.
+		if ( '' !== $previous && false !== $previous && (int) $previous === $enabled ) {
 			wp_send_json_success();
 		}
 
@@ -77,9 +77,8 @@ class PUM_Admin_Ajax {
 		$results = $popup->update_meta( 'enabled', $enabled );
 
 		if ( false === $results ) {
-			wp_send_json_error( __( 'Error updating enabled state.', 'popup-maker' ) );
 			pum_log_message( "Error updating enabled state on $popup_id. Previous value: $previous. New value: $enabled" );
-			wp_send_json_error( 'Error updating enabled state.' );
+			wp_send_json_error( __( 'Error updating enabled state.', 'popup-maker' ) );
 		} else {
 			wp_send_json_success();
 		}
