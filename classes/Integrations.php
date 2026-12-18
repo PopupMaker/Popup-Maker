@@ -280,6 +280,13 @@ class PUM_Integrations {
 		return $fields;
 	}
 
+	/**
+	 * Placeholder for integration assets that need to load with a popup.
+	 *
+	 * @param int $popup_id Popup ID.
+	 *
+	 * @return void
+	 */
 	public static function enqueue_assets( $popup_id = 0 ) {
 
 		$popup = pum_get_popup( $popup_id );
@@ -291,6 +298,13 @@ class PUM_Integrations {
 		// Do stuff here.
 	}
 
+	/**
+	 * Placeholder for registering conditions provided by enabled integrations.
+	 *
+	 * @param array<string,mixed> $conditions Registered conditions.
+	 *
+	 * @return array<string,mixed>
+	 */
 	public static function register_conditions( $conditions = [] ) {
 
 		foreach ( self::$integrations as $key => $enabled ) {
@@ -344,6 +358,13 @@ class PUM_Integrations {
 		}
 	}
 
+	/**
+	 * Makes the popup post type publicly available to page builders that need it while their editor is active.
+	 *
+	 * @param array<string,mixed> $args Post type arguments.
+	 *
+	 * @return array<string,mixed>
+	 */
 	public static function popup_post_type_args( $args = [] ) {
 
 		if (

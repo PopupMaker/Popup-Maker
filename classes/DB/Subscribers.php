@@ -273,10 +273,27 @@ class PUM_DB_Subscribers extends PUM_Abstract_Database {
 		update_option( $this->table_name . '_db_version', $this->version );
 	}
 
+	/**
+	 * Gets a subscriber by email address.
+	 *
+	 * @todo Not implemented, currently does nothing.
+	 *
+	 * @param string $email Email address.
+	 *
+	 * @return void
+	 */
 	public function get_by_email( $email = '' ) {
 	}
 
 
+	/**
+	 * Queries the subscribers table.
+	 *
+	 * @param array<string,mixed> $args        Query arguments.
+	 * @param string              $return_type One of OBJECT, OBJECT_K, ARRAY_A or ARRAY_N.
+	 *
+	 * @return array<int|string,mixed>|object[]|null Query results.
+	 */
 	public function query( $args = [], $return_type = 'OBJECT' ) {
 		global $wpdb;
 

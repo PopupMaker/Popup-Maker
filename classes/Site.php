@@ -11,6 +11,11 @@
  */
 class PUM_Site {
 
+	/**
+	 * Initializes frontend assets, popups, analytics and core content filters.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		PUM_Site_Assets::init();
 		PUM_Site_Popups::init();
