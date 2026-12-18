@@ -230,9 +230,17 @@ class RestAPI extends Controller {
 		// Field types that may legitimately hold multi-line or markup values.
 		$passthrough_types = [ 'textarea', 'html', 'hook' ];
 
+		// Fields that hold a URL. sanitize_text_field() strips percent-encoded octets (a%20b becomes ab), so these use esc_url_raw().
+		$url_fields = [ 'custom_sound' ];
+
 		foreach ( $settings as $key => $value ) {
 			// Only plain strings are sanitized here, structured values (triggers, conditions, cookies) are left untouched.
 			if ( ! is_string( $value ) ) {
+				continue;
+			}
+
+			if ( in_array( $key, $url_fields, true ) ) {
+				$settings[ $key ] = esc_url_raw( trim( $value ) );
 				continue;
 			}
 

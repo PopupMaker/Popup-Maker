@@ -30,11 +30,37 @@ class REST_PopupSettingsSanitize_Test extends WP_UnitTestCase {
 	 */
 	public function test_known_string_fields_are_sanitized() {
 		$result = $this->controller->sanitize_popup_settings(
-			[ 'custom_sound' => "  <script>alert(1)</script>https://example.com/a.mp3 \n" ],
+			[ 'size' => "  <script>alert(1)</script>large \n" ],
 			1
 		);
 
-		$this->assertSame( 'https://example.com/a.mp3', $result['custom_sound'] );
+		$this->assertSame( 'large', $result['size'] );
+	}
+
+	/**
+	 * The Custom Sound URL keeps percent-encoded octets.
+	 */
+	public function test_custom_sound_url_keeps_percent_encoding() {
+		$result = $this->controller->sanitize_popup_settings(
+			[ 'custom_sound' => '  https://example.com/a%20b.mp3 ' ],
+			1
+		);
+
+		$this->assertSame( 'https://example.com/a%20b.mp3', $result['custom_sound'] );
+	}
+
+	/**
+	 * The Custom Sound URL rejects markup and unsafe schemes.
+	 */
+	public function test_custom_sound_url_rejects_unsafe_values() {
+		$result = $this->controller->sanitize_popup_settings(
+			[ 'custom_sound' => '<script>alert(1)</script>https://example.com/a.mp3' ],
+			1
+		);
+		$this->assertSame( '', $result['custom_sound'] );
+
+		$result = $this->controller->sanitize_popup_settings( [ 'custom_sound' => 'javascript:alert(1)' ], 1 );
+		$this->assertSame( '', $result['custom_sound'] );
 	}
 
 	/**
