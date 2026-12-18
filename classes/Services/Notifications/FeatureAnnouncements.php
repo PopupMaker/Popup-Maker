@@ -643,10 +643,10 @@ class FeatureAnnouncements extends Service implements Provider {
 	 * @return array<int,array<string,mixed>>
 	 */
 	protected function personalize_for_request( array $announcements ) {
-		$personalized    = [];
-		$desktop_chrome  = $this->is_desktop_chrome();
-		$has_pro_12      = $this->has_pro_version( '1.2.0' );
-		$pro_12_upsells  = [
+		$personalized   = [];
+		$desktop_chrome = $this->is_desktop_chrome();
+		$has_pro_12     = $this->has_pro_version( '1.2.0' );
+		$pro_12_upsells = [
 			'pm_upsell_split_testing_2026',
 			'pm_upsell_advanced_analytics_2026',
 			'pm_upsell_mcp_integration_2026',

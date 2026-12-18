@@ -884,14 +884,14 @@ class PUM_Admin_Settings {
 		$has_woocommerce = isset( $integrations['woocommerce'] );
 		// The flat helper derives the slug from the label ("Easy Digital
 		// Downloads" => "easy_digital_downloads"); accept the legacy "edd" key too.
-		$has_edd         = isset( $integrations['edd'] ) || isset( $integrations['easy_digital_downloads'] );
-		$has_lms         = isset( $integrations['lifterlms'] );
-		$has_ecommerce   = $has_woocommerce || $has_edd;
+		$has_edd       = isset( $integrations['edd'] ) || isset( $integrations['easy_digital_downloads'] );
+		$has_lms       = isset( $integrations['lifterlms'] );
+		$has_ecommerce = $has_woocommerce || $has_edd;
 		// Check individual Pro+ addon status — show bar when platform detected but addon missing.
-		$has_ecom_addon  = pum_extension_enabled( 'ecommerce-popups' );
-		$has_lms_addon   = pum_extension_enabled( 'lms-popups' );
-		$show_ecom_bar   = $has_ecommerce && ! $has_ecom_addon;
-		$show_lms_bar    = $has_lms && ! $has_lms_addon;
+		$has_ecom_addon = pum_extension_enabled( 'ecommerce-popups' );
+		$has_lms_addon  = pum_extension_enabled( 'lms-popups' );
+		$show_ecom_bar  = $has_ecommerce && ! $has_ecom_addon;
+		$show_lms_bar   = $has_lms && ! $has_lms_addon;
 
 		ob_start();
 
@@ -919,8 +919,8 @@ class PUM_Admin_Settings {
 				</div>
 				<div class="pum-proplus-bar__cta-wrap">
 					<a href="<?php echo esc_url( \PopupMaker\generate_upgrade_url( 'go-pro-tab', 'proplus-ecommerce-pitch' ) ); ?>"
-					   target="_blank" rel="noopener"
-					   class="pum-proplus-bar__cta">
+						target="_blank" rel="noopener"
+						class="pum-proplus-bar__cta">
 						<?php esc_html_e( 'Track My Popup Revenue', 'popup-maker' ); ?>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 					</a>
@@ -951,8 +951,8 @@ class PUM_Admin_Settings {
 				</div>
 				<div class="pum-proplus-bar__cta-wrap">
 					<a href="<?php echo esc_url( \PopupMaker\generate_upgrade_url( 'go-pro-tab', 'proplus-lms-pitch' ) ); ?>"
-					   target="_blank" rel="noopener"
-					   class="pum-proplus-bar__cta">
+						target="_blank" rel="noopener"
+						class="pum-proplus-bar__cta">
 						<?php esc_html_e( 'Boost My Course Sales', 'popup-maker' ); ?>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 					</a>
