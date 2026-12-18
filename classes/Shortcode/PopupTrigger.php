@@ -201,6 +201,11 @@ class PUM_Shortcode_PopupTrigger extends PUM_Shortcode {
 		return $atts;
 	}
 
+	/**
+	 * Returns the inner contents of the JS template used by the shortcode UI.
+	 *
+	 * @return void
+	 */
 	public function template() {
 		global $allowedtags;
 		?>

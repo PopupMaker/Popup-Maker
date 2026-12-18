@@ -30,14 +30,29 @@ class PUM_Shortcode_Popup extends PUM_Shortcode {
 		return 'popup';
 	}
 
+	/**
+	 * How the shortcode is labeled in the UI.
+	 *
+	 * @return string
+	 */
 	public function label() {
 		return __( 'Popup', 'popup-maker' );
 	}
 
+	/**
+	 * Description of the shortcode shown in the UI.
+	 *
+	 * @return string
+	 */
 	public function description() {
 		return __( 'Insert a popup inline rather. Great for simple popups used for supporting content.', 'popup-maker' );
 	}
 
+	/**
+	 * Labels for the shortcode's inner content field.
+	 *
+	 * @return array<string,string>
+	 */
 	public function inner_content_labels() {
 		return [
 			'label'       => __( 'Content', 'popup-maker' ),
@@ -45,6 +60,11 @@ class PUM_Shortcode_Popup extends PUM_Shortcode {
 		];
 	}
 
+	/**
+	 * Limit this shortcode UI to specific post types.
+	 *
+	 * @return string[]
+	 */
 	public function post_types() {
 		return [];
 	}
@@ -88,6 +108,11 @@ class PUM_Shortcode_Popup extends PUM_Shortcode {
 		);
 	}
 
+	/**
+	 * Array of fields by tab.
+	 *
+	 * @return array
+	 */
 	public function fields() {
 		return [
 			'general'   => [
@@ -408,6 +433,11 @@ class PUM_Shortcode_Popup extends PUM_Shortcode {
 		return $return;
 	}
 
+	/**
+	 * Returns the inner contents of the JS template used by the shortcode UI.
+	 *
+	 * @return void
+	 */
 	public function template() {
 		?>
 		<p class="pum-sub-form-desc">
