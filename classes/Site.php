@@ -47,7 +47,7 @@ class PUM_Site {
 		$zindex = (int) apply_filters( 'popup_maker/overlay_zindex', self::DEFAULT_OVERLAY_ZINDEX );
 
 		// Only emit an override when a site actually changes the value.
-		if ( $zindex === self::DEFAULT_OVERLAY_ZINDEX ) {
+		if ( self::DEFAULT_OVERLAY_ZINDEX === $zindex ) {
 			return;
 		}
 

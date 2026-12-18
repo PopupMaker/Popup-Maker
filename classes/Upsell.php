@@ -99,8 +99,6 @@ class PUM_Upsell {
 	 */
 	private static function detect_integrations() {
 		return \PUM_Admin_Helpers::detect_integrations();
-
-		return array_filter( $integrations );
 	}
 
 	/**
