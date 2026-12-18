@@ -11,6 +11,11 @@
  */
 class PUM_Site {
 
+	/**
+	 * Initializes frontend assets, popups, analytics and core content filters.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		PUM_Site_Assets::init();
 		PUM_Site_Popups::init();
@@ -47,7 +52,7 @@ class PUM_Site {
 		$zindex = (int) apply_filters( 'popup_maker/overlay_zindex', self::DEFAULT_OVERLAY_ZINDEX );
 
 		// Only emit an override when a site actually changes the value.
-		if ( $zindex === self::DEFAULT_OVERLAY_ZINDEX ) {
+		if ( self::DEFAULT_OVERLAY_ZINDEX === $zindex ) {
 			return;
 		}
 

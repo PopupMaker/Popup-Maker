@@ -87,6 +87,7 @@ class LinkClickTracking extends Service {
 		$popup = get_post( $popup_id );
 		if ( ! $popup || 'popup' !== get_post_type( $popup ) ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only logging, guarded by WP_DEBUG.
 				error_log( sprintf( '[Popup Maker] Skipping link click tracking for invalid popup ID: %d', $popup_id ) );
 			}
 			return;

@@ -13,6 +13,11 @@ class PUM_Integration_Form_GravityForms extends PUM_Abstract_Integration_Form {
 	 */
 	public $key = 'gravityforms';
 
+	/**
+	 * Hooks into the Gravity Forms after-submission action to track form conversions.
+	 *
+	 * @return void
+	 */
 	public function __construct() {
 		add_action( 'gform_after_submission', [ $this, 'on_success' ], 10, 2 );
 	}

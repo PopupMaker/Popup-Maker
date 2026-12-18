@@ -117,6 +117,11 @@ abstract class PUM_Abstract_Database {
 		return (float) $db_version_old_key;
 	}
 
+	/**
+	 * Stores this table's current version in the pum_db_versions option.
+	 *
+	 * @return void
+	 */
 	public function update_db_version() {
 		// Get list of all current db table versions.
 		$db_versions = get_option( 'pum_db_versions', [] );

@@ -28,18 +28,38 @@ class PUM_Shortcode_PopupCookie extends PUM_Shortcode {
 		return 'popup_cookie';
 	}
 
+	/**
+	 * How the shortcode is labeled in the UI.
+	 *
+	 * @return string
+	 */
 	public function label() {
 		return __( 'Popup Cookie', 'popup-maker' );
 	}
 
+	/**
+	 * Description of the shortcode shown in the UI.
+	 *
+	 * @return string
+	 */
 	public function description() {
 		return __( 'Insert this to manually set cookies when users view the content containing the code.', 'popup-maker' );
 	}
 
+	/**
+	 * Limit this shortcode UI to specific post types.
+	 *
+	 * @return string[]
+	 */
 	public function post_types() {
 		return [ '*' ];
 	}
 
+	/**
+	 * Array of fields by tab.
+	 *
+	 * @return array
+	 */
 	public function fields() {
 		return [
 			'general' => [
@@ -101,6 +121,11 @@ class PUM_Shortcode_PopupCookie extends PUM_Shortcode {
 		return "<div class='pum-cookie' data-cookie-args='$args' $onscreen></div>";
 	}
 
+	/**
+	 * Returns the inner contents of the JS template used by the shortcode UI.
+	 *
+	 * @return void
+	 */
 	public function template() {
 		?>
 		<div class="pum-cookie"><?php esc_html_e( 'Popup Cookie', 'popup-maker' ); ?></div>

@@ -30,6 +30,11 @@ class PUM_Admin_Shortcode_UI {
 		self::init();
 	}
 
+	/**
+	 * Hooks up the shortcode UI once per request.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		if ( ! self::$initialized ) {
 			add_action( 'admin_init', [ __CLASS__, 'init_editor' ], 20 );
@@ -253,6 +258,11 @@ class PUM_Admin_Shortcode_UI {
 		);
 	}
 
+	/**
+	 * AJAX handler that renders a shortcode preview for the shortcode UI.
+	 *
+	 * @return string|void Error message when the user cannot edit the post, otherwise ends the request with a JSON response.
+	 */
 	public static function do_shortcode() {
 
 		check_ajax_referer( 'pum-shortcode-ui-nonce', 'nonce' );
@@ -262,7 +272,7 @@ class PUM_Admin_Shortcode_UI {
 		$post_id   = isset( $_REQUEST['post_id'] ) ? intval( $_REQUEST['post_id'] ) : null;
 
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return esc_html__( 'You do not have access to preview this post.', 'popup-maker' );
+			wp_send_json_error( esc_html__( 'You do not have access to preview this post.', 'popup-maker' ) );
 		}
 
 		/** @var PUM_Shortcode $shortcode */

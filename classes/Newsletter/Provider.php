@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class PUM_Newsletter_Provider extends PUM_Abstract_Provider {
 
 
+	/**
+	 * Sets up the provider and swaps in the deprecated settings fields handler.
+	 *
+	 * @return void
+	 */
 	public function __construct() {
 		parent::__construct();
 

@@ -374,6 +374,11 @@ class PUM_Model_Theme extends PUM_Abstract_Model_Post {
 		return (array) apply_filters( 'pum_theme_get_generated_styles', (array) $styles, $this->ID, $this );
 	}
 
+	/**
+	 * Gets the legacy per-group theme settings (overlay, container, title, content and close).
+	 *
+	 * @return array<string,mixed>
+	 */
 	public function get_deprecated_settings() {
 		return [
 			'overlay'   => $this->dep_get_settings_group( 'overlay' ),
