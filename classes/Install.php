@@ -133,6 +133,14 @@ class PUM_Install {
 		pum_reset_assets();
 	}
 
+	/**
+	 * Gets a plugin option, using pum_get_option() when available.
+	 *
+	 * @param string $key           Option key.
+	 * @param mixed  $default_value Value returned when the option is not set.
+	 *
+	 * @return mixed
+	 */
 	public static function get_option( $key, $default_value = false ) {
 		if ( function_exists( 'pum_get_option' ) ) {
 			return pum_get_option( $key, $default_value );

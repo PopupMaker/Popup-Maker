@@ -282,7 +282,7 @@ class PUM_AssetCache {
 
 		$js  = "/**\n";
 		$js .= " * Do not touch this file! This file created by the Popup Maker plugin using PHP\n";
-		$js .= ' * Last modified time: ' . ( function_exists( 'wp_date' ) ? wp_date( 'M d Y, h:i:s' ) : date( 'M d Y, h:i:s', current_time( 'timestamp' ) ) ) . "\n";
+		$js .= ' * Last modified time: ' . wp_date( 'M d Y, h:i:s' ) . "\n";
 		$js .= " */\n\n\n";
 		$js .= self::generate_js();
 
@@ -304,7 +304,7 @@ class PUM_AssetCache {
 
 		$css  = "/**\n";
 		$css .= " * Do not touch this file! This file created by the Popup Maker plugin using PHP\n";
-		$css .= ' * Last modified time: ' . ( function_exists( 'wp_date' ) ? wp_date( 'M d Y, h:i:s' ) : date( 'M d Y, h:i:s', current_time( 'timestamp' ) ) ) . "\n";
+		$css .= ' * Last modified time: ' . wp_date( 'M d Y, h:i:s' ) . "\n";
 		$css .= " */\n\n\n";
 		$css .= self::generate_css();
 
@@ -1274,6 +1274,11 @@ class PUM_AssetCache {
 		return true;
 	}
 
+	/**
+	 * Localizes registered script variables onto the bundled popup-maker-site script when the asset cache is enabled.
+	 *
+	 * @return void
+	 */
 	public static function localize_bundled_scripts() {
 		if ( ! self::enabled() ) {
 			return;

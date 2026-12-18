@@ -89,6 +89,7 @@ class FormConversionTracking extends Service {
 		if ( ! pum_is_popup( $popup ) ) {
 			// Log but don't break form submission - tracking is non-critical.
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only logging, guarded by WP_DEBUG.
 				error_log( sprintf( '[Popup Maker] Skipping form conversion tracking for invalid popup ID: %d', $popup_id ) );
 			}
 			return;
@@ -164,6 +165,7 @@ class FormConversionTracking extends Service {
 		if ( ! pum_is_popup( $popup ) ) {
 			// Log but don't break form submission - tracking is non-critical.
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only logging, guarded by WP_DEBUG.
 				error_log( sprintf( '[Popup Maker] Skipping AJAX form conversion tracking for invalid popup ID: %d', $popup_id ) );
 			}
 			return;

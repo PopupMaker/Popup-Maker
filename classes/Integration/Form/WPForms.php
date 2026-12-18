@@ -13,6 +13,11 @@ class PUM_Integration_Form_WPForms extends PUM_Abstract_Integration_Form {
 	 */
 	public $key = 'wpforms';
 
+	/**
+	 * Hooks into the WPForms submission-complete action to track form conversions.
+	 *
+	 * @return void
+	 */
 	public function __construct() {
 		add_action( 'wpforms_process_complete', [ $this, 'on_success' ], 10, 4 );
 	}

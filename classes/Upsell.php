@@ -99,8 +99,6 @@ class PUM_Upsell {
 	 */
 	private static function detect_integrations() {
 		return \PUM_Admin_Helpers::detect_integrations();
-
-		return array_filter( $integrations );
 	}
 
 	/**
@@ -514,7 +512,7 @@ class PUM_Upsell {
 	public static function popup_promotional_fields( $tabs = [] ) {
 		if ( ! pum_extension_enabled( 'forced-interaction' ) && ! pum_extension_enabled( 'pro' ) ) {
 			/* translators: %s url to product page. */
-			$message = sprintf( __( 'Want to disable the close button? Check out <a href="%s" target="_blank">Popup Maker Pro</a>!', 'popup-maker' ), 'https://wppopupmaker.com/pricing/?utm_source=plugin-theme-editor&utm_medium=text-link&utm_campaign=upsell&utm_content=close-button-settings' );
+			$message = sprintf( __( 'Want to disable the close button? Check out <a href="%s" target="_blank">Popup Maker Pro</a>!', 'popup-maker' ), 'https://wppopupmaker.com/pricing/?utm_source=plugin-popup-editor&utm_medium=text-link&utm_campaign=upsell&utm_content=close-button-settings' );
 
 			// TODO Rewrite this for PM Pro instead of extension.
 
@@ -1086,6 +1084,11 @@ class PUM_Upsell {
 		return $data;
 	}
 
+	/**
+	 * Outputs the add-on and upgrade tabs shown above the popup and popup theme list tables.
+	 *
+	 * @return void
+	 */
 	public static function display_addon_tabs() {
 		// Get labels for the Popup and Popup Theme post types.
 		$popup_labels = (array) get_post_type_labels( get_post_type_object( plugin( 'PostTypes' )->get_type_key( 'popup' ) ) );

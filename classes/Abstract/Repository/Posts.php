@@ -56,6 +56,11 @@ abstract class PUM_Abstract_Repository_Posts implements PUM_Interface_Repository
 		$this->reset_strict_query_args();
 	}
 
+	/**
+	 * Constructor.
+	 *
+	 * @return void
+	 */
 	public function __construct() {
 		$this->init();
 	}
