@@ -22,6 +22,11 @@ class PUM_Newsletters {
 
 	public static $disabled = false;
 
+	/**
+	 * Initializes newsletter support, deferring to the end of plugins_loaded so provider plugins are available.
+	 *
+	 * @return void
+	 */
 	public static function init() {
 		if ( doing_action( 'plugins_loaded' ) || ! did_action( 'plugins_loaded' ) ) {
 			add_action( 'plugins_loaded', [ __CLASS__, 'delayed_init' ], 11 );
@@ -30,6 +35,11 @@ class PUM_Newsletters {
 		}
 	}
 
+	/**
+	 * Disables built-in newsletter handling when outdated provider extensions are active, otherwise loads it.
+	 *
+	 * @return void
+	 */
 	public static function delayed_init() {
 		// TODO Once PUM-Aweber has been updated properly for a few months remove these if checks.
 		// TODO Consider adding notice to update aweber.

@@ -108,6 +108,13 @@ class Container extends \PopupMaker\Base\Container {
 		return null;
 	}
 
+	/**
+	 * Checks whether a service or controller exists with the given ID.
+	 *
+	 * @param string $id Service or controller ID.
+	 *
+	 * @return bool
+	 */
 	public function offsetExists( $id ) {
 		if ( parent::offsetExists( $id ) ) {
 			return true;
@@ -120,6 +127,15 @@ class Container extends \PopupMaker\Base\Container {
 		return false;
 	}
 
+	/**
+	 * Gets a service by ID.
+	 *
+	 * Controllers are still returned for backward compatibility but should be fetched with get_controller().
+	 *
+	 * @param string $id Service or controller ID.
+	 *
+	 * @return mixed
+	 */
 	public function get( $id ) {
 		// 1. Check if the item exists in the controllers container.
 		if ( $this->controllers->offsetExists( $id ) ) {
