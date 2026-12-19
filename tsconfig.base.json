@@ -26,13 +26,12 @@
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
 		/* Module Resolution Options */
-		/* "node" is deprecated in TS 5.x (renamed to "node10"). Switching
-		   to "bundler" is the long-term fix but breaks type-root resolution
-		   in this monorepo (hoisted @types/* aren't found from package
-		   dirs). Silence the deprecation until TS 7.0 ships and a full
-		   migration to bundler/node16 can be done as its own task. */
+		/* Preserve the existing module and type-root resolution on TS 6.
+		   Migrate to bundler resolution and interop before upgrading to TS 7. */
 		"moduleResolution": "node",
-		"ignoreDeprecations": "5.0",
+		"ignoreDeprecations": "6.0",
+		/* Webpack resolves the SCSS files imported for side effects. */
+		"noUncheckedSideEffectImports": false,
 		/* This needs to be false so our types are possible to consume without setting this */
 		"esModuleInterop": false,
 		"resolveJsonModule": true,

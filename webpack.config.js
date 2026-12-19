@@ -1,11 +1,17 @@
 const path = require( 'path' );
+const { createRequire } = require( 'node:module' );
 const CustomTemplatedPathPlugin = require( './packages/custom-templated-path-webpack-plugin' );
 const DependencyExtractionWebpackPlugin = require( './packages/dependency-extraction-webpack-plugin' );
-const MiniCssExtractPlugin = require( 'mini-css-extract-plugin' );
 const RtlCssPlugin = require( 'rtlcss-webpack-plugin' );
 const CopyWebpackPlugin = require( 'copy-webpack-plugin' );
 
-const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const wpScriptsConfig = '@wordpress/scripts/config/webpack.config';
+const defaultConfig = require( wpScriptsConfig );
+// Match the plugin instance used by wp-scripts' inherited CSS loaders.
+const requireFromWpScripts = createRequire(
+	require.resolve( wpScriptsConfig )
+);
+const MiniCssExtractPlugin = requireFromWpScripts( 'mini-css-extract-plugin' );
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const isProduction = NODE_ENV === 'production';
