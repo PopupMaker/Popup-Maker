@@ -7,7 +7,7 @@
  * reserves "Popup Title" for the separate popup_title meta setting, so an
  * unrenamed "No title" reads as if it means that other setting. There's no
  * PHP-level label for this fallback string, so it's overridden here via the
- * i18n.gettext filter, scoped to the popup post type only.
+ * i18n.gettext_default filter, scoped to the popup post type only.
  */
 
 import { addFilter } from '@wordpress/hooks';
@@ -19,16 +19,16 @@ interface EditorStore {
 }
 
 addFilter(
-	'i18n.gettext',
+	'i18n.gettext_default',
 	'popup-maker/rename-no-title-to-no-name',
-	( translation: string, text: string, domain?: string ) => {
-		if ( text !== 'No title' || domain ) {
+	( translation: string, text: string ) => {
+		if ( text !== 'No title' ) {
 			return translation;
 		}
 
 		const editor = select( 'core/editor' ) as unknown as EditorStore;
 
-		if ( editor.getCurrentPostType() !== 'popup' ) {
+		if ( editor?.getCurrentPostType?.() !== 'popup' ) {
 			return translation;
 		}
 

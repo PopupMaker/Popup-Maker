@@ -223,6 +223,38 @@ class RestAPI extends Controller {
 	 * @return array<string,mixed> The sanitized settings.
 	 */
 	public function sanitize_popup_settings( $settings, $id ) {
+		if ( ! is_array( $settings ) ) {
+			return $settings;
+		}
+
+		// Field types that may legitimately hold multi-line or markup values.
+		$passthrough_types = [ 'textarea', 'html', 'hook' ];
+
+		// Fields that hold a URL. sanitize_text_field() strips percent-encoded octets (a%20b becomes ab), so these use esc_url_raw().
+		$url_fields = [ 'custom_sound' ];
+
+		foreach ( $settings as $key => $value ) {
+			// Only plain strings are sanitized here, structured values (triggers, conditions, cookies) are left untouched.
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+
+			if ( in_array( $key, $url_fields, true ) ) {
+				$settings[ $key ] = esc_url_raw( trim( $value ) );
+				continue;
+			}
+
+			$field = \PUM_Admin_Popups::get_field( $key );
+
+			// Unknown keys are kept as-is so extensions that add their own settings keep working.
+			if ( ! is_array( $field ) || empty( $field['type'] ) || in_array( $field['type'], $passthrough_types, true ) ) {
+				continue;
+			}
+
+			// Mirror the classic editor save in PUM_Admin_Popups::sanitize_settings().
+			$settings[ $key ] = trim( sanitize_text_field( $value ) );
+		}
+
 		return $settings;
 	}
 
