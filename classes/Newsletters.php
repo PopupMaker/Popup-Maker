@@ -303,11 +303,11 @@ class PUM_Newsletters {
 
 		if ( ! empty( $values['consent_args'] ) && is_string( $values['consent_args'] ) ) {
 			// ajax_request() already unslashed the request, so this is the JSON the form rendered.
-			// Unslashing it again breaks labels with a quote or backslash, so only retry for callers
-			// that still pass a slashed string.
+			// Unslashing it again breaks labels with a quote or backslash, so only retry when the value
+			// does not decode as sent (a caller that still passes a slashed string).
 			$consent_args = json_decode( $values['consent_args'] );
 
-			if ( null === $consent_args && false !== strpos( $values['consent_args'], '\"' ) ) {
+			if ( null === $consent_args ) {
 				$consent_args = json_decode( stripslashes( $values['consent_args'] ) );
 			}
 

@@ -227,6 +227,24 @@ class PUM_Newsletters_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A consent_args string with an invalid JSON escape still decodes after unslashing.
+	 */
+	public function test_sanitization_decodes_consent_args_with_invalid_escape() {
+		$values = PUM_Newsletters::sanitization(
+			[
+				'email'        => 'invalid-escape@example.com',
+				'consent'      => 'no',
+				'consent_args' => '{"enabled":"yes","required":true,"text":"I agree \p"}',
+			]
+		);
+
+		$errors = PUM_Newsletters::validation( new WP_Error(), $values );
+
+		$this->assertSame( 'yes', $values['consent_args']['enabled'] );
+		$this->assertContains( 'consent_required', $errors->get_error_codes() );
+	}
+
+	/**
 	 * Missing, empty or invalid consent_args values.
 	 *
 	 * @return array<string, array{0: mixed}>
