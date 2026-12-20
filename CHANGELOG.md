@@ -8,10 +8,13 @@
 -   Fixed the Popup Enabled toggle reverting after updating a popup in the classic editor when WordPress Custom Fields were present.
 -   Restored Divi builder activation and backend editing for popups, and prevented popup overlays from covering Divi's visual editor.
 -   Restored Elementor's editing canvas for new and existing popups.
+-   Fixed subscription forms ignoring the privacy consent choice when the consent text contains a double quote, backslash or link.
+-   Fixed the default consent required message, which showed the invalid email text.
 
 **Developers**
 
 -   Normalized extension field defaults consistently between display and saving.
+-   Fixed `PUM_Abstract_Repository_Posts::get_item_by()` never finding an item by field.
 
 ## v1.25.0 - 2026-09-10
 

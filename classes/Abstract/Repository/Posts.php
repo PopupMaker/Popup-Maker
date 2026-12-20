@@ -18,6 +18,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class PUM_Abstract_Repository_Posts implements PUM_Interface_Repository {
 
 	/**
+	 * Posts table columns that get_item_by() can look up.
+	 *
+	 * @var string[]
+	 */
+	const POST_COLUMNS = [
+		'ID',
+		'post_author',
+		'post_date',
+		'post_date_gmt',
+		'post_content',
+		'post_title',
+		'post_excerpt',
+		'post_status',
+		'comment_status',
+		'ping_status',
+		'post_password',
+		'post_name',
+		'to_ping',
+		'pinged',
+		'post_modified',
+		'post_modified_gmt',
+		'post_content_filtered',
+		'post_parent',
+		'guid',
+		'menu_order',
+		'post_type',
+		'post_mime_type',
+		'comment_count',
+	];
+
+	/**
 	 * WordPress query object.
 	 *
 	 * @var WP_Query
@@ -171,9 +202,14 @@ abstract class PUM_Abstract_Repository_Posts implements PUM_Interface_Repository
 	public function get_item_by( $field, $value ) {
 		global $wpdb;
 
-		// Will be circling back to this in the future to either add caching or defer to WP_Query entirely. Leaving NoCaching flagged for now.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE %s = %s", $field, $value ) );
+		$id = 0;
+
+		// The column is an identifier (%i), so it must be one of the posts table columns.
+		if ( in_array( $field, self::POST_COLUMNS, true ) ) {
+			// Will be circling back to this in the future to either add caching or defer to WP_Query entirely. Leaving NoCaching flagged for now.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$id = $wpdb->get_var( $wpdb->prepare( 'SELECT ID FROM %i WHERE %i = %s AND post_type = %s', $wpdb->posts, $field, $value, $this->get_post_type() ) );
+		}
 
 		if ( ! $id || ! $this->has_item( $id ) ) {
 			throw new InvalidArgumentException(
