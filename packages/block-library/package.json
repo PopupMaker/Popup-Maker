@@ -39,7 +39,7 @@
 		"@wordpress/data": "^10.52.0",
 		"@wordpress/dom-ready": "^4.52.0",
 		"@wordpress/edit-post": "^8.52.0",
-		"@wordpress/editor": "^14.52.0",
+		"@wordpress/editor": "^16.4.1",
 		"@wordpress/element": "^8.4.0",
 		"@wordpress/hooks": "^4.52.0",
 		"@wordpress/html-entities": "^4.52.0",
