@@ -68,10 +68,28 @@ class PUM_Newsletters {
 	 */
 	public static function ajax_request() {
 		self::$errors = new WP_Error();
+		if ( self::submission_rate_limited() ) {
+			self::$errors->add( 'rate_limited', __( 'Too many requests. Please try again later.', 'popup-maker' ) );
+			wp_send_json_error( [ 'errors' => self::prepare_errors( self::$errors ) ] );
+		}
 
 		// Ignored because this form is shown on heavily cached pages to non-logged in users primarily. Values will be sanitized before usage.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$values = isset( $_REQUEST['values'] ) ? wp_unslash( $_REQUEST['values'] ) : [];
+		$values = wp_parse_args( $values );
+		$email  = isset( $values['email'] ) ? $values['email'] : null;
+		if ( null === $email ) {
+			foreach ( $values as $key => $value ) {
+				if ( is_string( $key ) && 'email' === strtolower( $key ) ) {
+					$email = $value;
+					break;
+				}
+			}
+		}
+		if ( is_string( $email ) && self::email_rate_limited( $email ) ) {
+			self::$errors->add( 'rate_limited', __( 'Too many requests. Please try again later.', 'popup-maker' ) );
+			wp_send_json_error( [ 'errors' => self::prepare_errors( self::$errors ) ] );
+		}
 
 		if ( empty( $values['popup_id'] ) && ! empty( $values['pum_form_popup_id'] ) ) {
 			$values['popup_id'] = absint( $values['pum_form_popup_id'] );
@@ -94,7 +112,7 @@ class PUM_Newsletters {
 
 		$response = [];
 
-		// Process the submission and pass the $response array as a reference variable so data can be added..
+		// Providers can add fields to the response by reference.
 		do_action_ref_array( 'pum_sub_form_submission', [ $values, &$response, &self::$errors ] );
 
 		$error_code = self::$errors->get_error_code();
@@ -114,15 +132,102 @@ class PUM_Newsletters {
 		} else {
 			do_action( 'pum_sub_form_success', $values );
 
-			if ( $already_subscribed ) {
-				$response['already_subscribed'] = true;
-			}
-
-			$response['message'] = pum_get_newsletter_provider_message( $values['provider'], $already_subscribed ? 'already_subscribed' : 'success', $values );
+			$response['message'] = pum_get_newsletter_provider_message( $values['provider'], 'success', $values );
 			self::send_success( $response );
 		}
 		// Don't let it keep going.
 		die();
+	}
+
+	/**
+	 * Limit repeated public requests from one network address.
+	 *
+	 * @return bool Whether the visitor has reached the limit.
+	 */
+	private static function submission_rate_limited() {
+		/**
+		 * Filters the public newsletter submission rate limit.
+		 *
+		 * Set max to zero to disable this best-effort limit.
+		 *
+		 * @param array $limits Maximum requests and window in seconds.
+		 */
+		$limits = apply_filters(
+			'popup_maker/newsletter/rate_limit',
+			[
+				'max'    => 30,
+				'window' => 10 * MINUTE_IN_SECONDS,
+			]
+		);
+		$max    = isset( $limits['max'] ) ? (int) $limits['max'] : 0;
+		$window = isset( $limits['window'] ) ? (int) $limits['window'] : 0;
+		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		if ( $max < 1 || $window < 1 || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		return self::limit_requests( 'pum_sub_rl_' . wp_hash( $ip ), $max, $window );
+	}
+
+	/**
+	 * Limit repeated attempts for the same email, including from different IPs.
+	 *
+	 * @param string $email Submitted address.
+	 * @return bool Whether the address has reached the limit.
+	 */
+	private static function email_rate_limited( $email ) {
+		$email = strtolower( sanitize_email( $email ) );
+		if ( ! is_email( $email ) ) {
+			return false;
+		}
+
+		/**
+		 * Filters the per-address newsletter limit; set max to zero to disable it.
+		 *
+		 * @param array $limits Maximum requests and window in seconds.
+		 */
+		$limits = apply_filters(
+			'popup_maker/newsletter/email_rate_limit',
+			[
+				'max'    => 5,
+				'window' => 10 * MINUTE_IN_SECONDS,
+			]
+		);
+		$max    = isset( $limits['max'] ) ? (int) $limits['max'] : 0;
+		$window = isset( $limits['window'] ) ? (int) $limits['window'] : 0;
+		if ( $max < 1 || $window < 1 ) {
+			return false;
+		}
+
+		return self::limit_requests( 'pum_sub_em_' . wp_hash( $email ), $max, $window );
+	}
+
+	/**
+	 * Count attempts without extending the window on each submission.
+	 *
+	 * @param string $key    Transient name.
+	 * @param int    $max    Allowed attempts.
+	 * @param int    $window Window in seconds.
+	 * @return bool Whether the limit has been reached.
+	 */
+	private static function limit_requests( $key, $max, $window ) {
+		$state = get_transient( $key );
+		$now   = time();
+		if ( ! isset( $state['count'], $state['expires'] ) || $state['expires'] <= $now ) {
+			$state = [
+				'count'   => 0,
+				'expires' => $now + $window,
+			];
+		}
+
+		if ( $state['count'] >= $max ) {
+			return true;
+		}
+
+		++$state['count'];
+		set_transient( $key, $state, $state['expires'] - $now );
+		return false;
 	}
 
 	/**
@@ -152,6 +257,8 @@ class PUM_Newsletters {
 	 * @param array|mixed $response
 	 */
 	public static function send_success( $response = [] ) {
+		// Do not disclose whether an address is already on a provider's list.
+		unset( $response['already_subscribed'] );
 		wp_send_json_success( array_filter( $response ) );
 		die;
 	}
@@ -202,8 +309,11 @@ class PUM_Newsletters {
 			$defaults
 		);
 
+		// Cross-site browser submissions must not change the current user's subscription state.
+		$cross_site = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) && 'cross-site' === strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) );
+
 		$data['uuid']       = sanitize_text_field( $data['uuid'] );
-		$data['user_id']    = get_current_user_id();
+		$data['user_id']    = $cross_site ? 0 : get_current_user_id();
 		$data['popup_id']   = absint( $data['popup_id'] );
 		$data['email']      = sanitize_email( $data['email'] );
 		$data['email_hash'] = md5( $data['email'] );
@@ -214,8 +324,8 @@ class PUM_Newsletters {
 
 		$subscriber_id = PUM_DB_Subscribers::instance()->insert( $data );
 
-		if ( is_user_logged_in() && $subscriber_id ) {
-			update_user_meta( get_current_user_id(), 'pum_subscribed', true );
+		if ( $data['user_id'] && $subscriber_id ) {
+			update_user_meta( $data['user_id'], 'pum_subscribed', true );
 		}
 	}
 

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## v1.25.1 - 2026-12-26
+
+**Security**
+
+-   Prevented Popup Maker from running shortcodes a second time in content already rendered by a page builder.
+-   Restricted editor searches to content the current user can access.
+-   Restricted which nested shortcodes can run in previews based on the editor’s permissions.
+-   Added request verification to legacy database upgrades.
+
+**Fixes**
+
+-   Fixed a bug that could load unpublished or password-protected popups for visitors who could not view them.
+
+**Improvements**
+
+-   Limited repeated newsletter signups to reduce spam.
+-   Newsletter forms now show the same confirmation whether an email address is new or already subscribed.
+
 ## v1.25.0 - 2026-09-10
 
 **Security**

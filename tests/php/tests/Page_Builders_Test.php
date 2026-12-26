@@ -373,10 +373,13 @@ class Page_Builders_Test extends WP_UnitTestCase {
 
 	/** @return void */
 	public function test_builder_owned_canvas_localizes_the_shared_popup_frame() {
+		$theme_id = $this->factory->post->create( [ 'post_type' => 'popup_theme' ] );
+		update_post_meta( $theme_id, 'popup_theme_settings', [ 'container_padding' => 20 ] );
 		$popup_id = $this->factory->post->create(
 			[
 				'post_type'  => 'popup',
 				'post_title' => 'Builder popup',
+				'meta_input' => [ 'popup_settings' => [ 'theme_id' => $theme_id ] ],
 			]
 		);
 		$builder  = new class( \PopupMaker\plugin() ) extends PageBuilder {
@@ -479,6 +482,28 @@ class Page_Builders_Test extends WP_UnitTestCase {
 		$this->assertSame( 'builder content', $controller->render_popup_content( 'original', $popup_id ) );
 		$this->assertSame( 0, $builder->ownership_checks );
 		$this->assertTrue( $builder->last_editor_canvas );
+	}
+
+	/** @return void */
+	public function test_finished_builder_html_skips_shortcode_expansion_only_for_that_render() {
+		$popup_id          = $this->factory->post->create( [ 'post_type' => 'popup' ] );
+		$builder           = $this->make_builder();
+		$builder->rendered = '<p>[pum_render_marker]</p>';
+		wp_set_current_user( 0 );
+		remove_all_filters( 'pum_popup_content' );
+		PUM_Site::add_core_content_filters();
+		$this->make_controller( $builder );
+		add_shortcode( 'pum_render_marker', static function () {
+			return 'expanded';
+		} );
+
+		try {
+			$this->assertSame( $builder->rendered, apply_filters( 'pum_popup_content', 'original', $popup_id ) );
+			$builder->rendered = null;
+			$this->assertStringContainsString( 'expanded', apply_filters( 'pum_popup_content', '[pum_render_marker]', $popup_id ) );
+		} finally {
+			remove_shortcode( 'pum_render_marker' );
+		}
 	}
 
 	/** @return void */

@@ -528,7 +528,7 @@ class Builders extends Controller {
 			return;
 		}
 
-		$popups->preload_popup( $popup );
+		$popups->preload_popup( $popup, true );
 		wp_enqueue_style( 'popup-maker-builder-preview' );
 		wp_enqueue_script( 'popup-maker-builder-preview' );
 	}
@@ -542,6 +542,8 @@ class Builders extends Controller {
 	 * @return mixed
 	 */
 	public function render_popup_content( $content, $popup_id = 0 ) {
+		\PUM_Site::set_builder_output( false );
+
 		if (
 			! is_string( $content ) ||
 			! is_numeric( $popup_id ) ||
@@ -569,7 +571,13 @@ class Builders extends Controller {
 			$this->get_canvas_popup_id() === $popup_id;
 		$rendered         = $builder->render_document( $popup_id, $is_editor_canvas );
 
-		return is_string( $rendered ) ? $rendered : $content;
+		if ( ! is_string( $rendered ) ) {
+			return $content;
+		}
+
+		// Finished HTML can include visitor input. Never expand it as shortcodes.
+		\PUM_Site::set_builder_output( true );
+		return $rendered;
 	}
 
 	/**

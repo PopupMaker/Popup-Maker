@@ -267,6 +267,13 @@ class PUM_Admin_Shortcode_UI {
 
 		/** @var PUM_Shortcode $shortcode */
 		$shortcode_object = PUM_Shortcodes::instance()->get_shortcode( $tag );
+		if ( ! $shortcode_object || ! is_string( $shortcode ) ) {
+			wp_send_json_error();
+		}
+		$pattern = get_shortcode_regex( [ $tag ] );
+		if ( ! preg_match( '/^' . $pattern . '$/s', $shortcode, $matches ) || $matches[2] !== $tag || '[' === $matches[1] ) {
+			wp_send_json_error();
+		}
 
 		if ( ! defined( 'PUM_DOING_PREVIEW' ) ) {
 			define( 'PUM_DOING_PREVIEW', true );
@@ -283,10 +290,23 @@ class PUM_Admin_Shortcode_UI {
 		}
 
 		/** @var string $content Rendered shortcode content. */
-		$content = PUM_Helpers::do_shortcode( $shortcode );
+		$restrict_preview = static function ( $output, $shortcode_tag, $attributes, $shortcode_match ) use ( $tag ) {
+			if ( $shortcode_tag === $tag || current_user_can( 'unfiltered_html' ) ) {
+				return $output;
+			}
+
+			// Keep nested shortcode text visible without running untrusted callbacks.
+			return esc_html( $shortcode_match[0] );
+		};
+		add_filter( 'pre_do_shortcode_tag', $restrict_preview, 10, 4 );
+		try {
+			$content = PUM_Helpers::do_shortcode( $shortcode );
+		} finally {
+			remove_filter( 'pre_do_shortcode_tag', $restrict_preview, 10 );
+		}
 
 		/** If no matching tag or $content wasn't rendered die. */
-		if ( ! $shortcode_object || $content === $shortcode ) {
+		if ( $content === $shortcode ) {
 			wp_send_json_error();
 		}
 

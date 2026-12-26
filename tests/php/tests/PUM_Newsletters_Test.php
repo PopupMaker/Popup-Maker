@@ -108,4 +108,53 @@ class PUM_Newsletters_Test extends WP_UnitTestCase {
 		$this->assertSame( '0', $rows[0]['user_id'] );
 		$this->assertStringNotContainsString( 'onerror', $rows[0]['name'] );
 	}
+
+	/**
+	 * Browser-reported cross-site submissions cannot modify the signed-in user.
+	 */
+	public function test_cross_site_submission_does_not_link_or_mark_user() {
+		$user_id = self::factory()->user->create( [ 'role' => 'subscriber' ] );
+		wp_set_current_user( $user_id );
+		$db = PUM_DB_Subscribers::instance();
+		$db->create_table();
+		$previous                       = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) : null;
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		try {
+			PUM_Newsletters::record_submission( [ 'email' => 'cross-site@example.com' ] );
+			$rows = $db->query( [ 'where' => [ 'email' => 'cross-site@example.com' ] ], 'ARRAY_A' );
+			$this->assertCount( 1, $rows );
+			$this->subscriber_ids[] = (int) $rows[0]['ID'];
+			$this->assertSame( '0', $rows[0]['user_id'] );
+			$this->assertSame( '', get_user_meta( $user_id, 'pum_subscribed', true ) );
+		} finally {
+			if ( null === $previous ) {
+				unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+			} else {
+				$_SERVER['HTTP_SEC_FETCH_SITE'] = $previous;
+			}
+		}
+	}
+
+	public function test_same_origin_submission_keeps_linking_signed_in_user() {
+		$user_id = self::factory()->user->create( [ 'role' => 'subscriber' ] );
+		wp_set_current_user( $user_id );
+		$db = PUM_DB_Subscribers::instance();
+		$db->create_table();
+		$previous                       = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) : null;
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		try {
+			PUM_Newsletters::record_submission( [ 'email' => 'same-origin@example.com' ] );
+			$rows = $db->query( [ 'where' => [ 'email' => 'same-origin@example.com' ] ], 'ARRAY_A' );
+			$this->assertCount( 1, $rows );
+			$this->subscriber_ids[] = (int) $rows[0]['ID'];
+			$this->assertSame( (string) $user_id, $rows[0]['user_id'] );
+			$this->assertSame( '1', get_user_meta( $user_id, 'pum_subscribed', true ) );
+		} finally {
+			if ( null === $previous ) {
+				unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+			} else {
+				$_SERVER['HTTP_SEC_FETCH_SITE'] = $previous;
+			}
+		}
+	}
 }

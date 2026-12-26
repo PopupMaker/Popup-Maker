@@ -47,7 +47,7 @@ class PUM_Site {
 		$zindex = (int) apply_filters( 'popup_maker/overlay_zindex', self::DEFAULT_OVERLAY_ZINDEX );
 
 		// Only emit an override when a site actually changes the value.
-		if ( $zindex === self::DEFAULT_OVERLAY_ZINDEX ) {
+		if ( self::DEFAULT_OVERLAY_ZINDEX === $zindex ) {
 			return;
 		}
 
@@ -110,8 +110,51 @@ class PUM_Site {
 		 * @since 1.10.0
 		 * @sinceWP 5.4
 		 */
-		$do_shortcode_handler = pum_get_option( 'disable_shortcode_compatibility_mode' ) ? 'do_shortcode' : [ 'PUM_Helpers', 'do_shortcode' ];
-		add_filter( 'pum_popup_content', $do_shortcode_handler, 11 );
+		add_filter( 'pum_popup_content', [ __CLASS__, 'process_popup_shortcodes' ], 11 );
+	}
+
+	/**
+	 * Expand shortcodes only when the builder left the content for us to render.
+	 *
+	 * @param string $content Popup content.
+	 * @return string
+	 */
+	public static function process_popup_shortcodes( $content ) {
+		$depth = count( $GLOBALS['wp_current_filter'] );
+		if ( isset( self::$builder_output[ $depth ] ) ) {
+			unset( self::$builder_output[ $depth ] );
+			return $content;
+		}
+
+		return pum_get_option( 'disable_shortcode_compatibility_mode' )
+			? do_shortcode( $content )
+			: PUM_Helpers::do_shortcode( $content );
+	}
+
+	/**
+	 * Finished documents by filter depth, so nested popups stay independent.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static $builder_output = [];
+
+	/**
+	 * Track only the current rendering pass, never the popup ID across calls.
+	 *
+	 * @param bool $rendered Whether a builder supplied finished HTML.
+	 * @return void
+	 */
+	public static function set_builder_output( $rendered ) {
+		if ( 'pum_popup_content' !== current_filter() ) {
+			return;
+		}
+
+		$depth = count( $GLOBALS['wp_current_filter'] );
+		if ( $rendered ) {
+			self::$builder_output[ $depth ] = true;
+		} else {
+			unset( self::$builder_output[ $depth ] );
+		}
 	}
 
 	/**

@@ -11,6 +11,39 @@
 class Frontend_Popups_Controller_Test extends WP_UnitTestCase {
 
 	/**
+	 * Direct/manual preloading cannot expose private, draft or locked content.
+	 */
+	public function test_preload_enforces_visibility_without_blocking_editor_previews() {
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		foreach ( [ 'private', 'draft', 'publish' ] as $status ) {
+			$id         = self::factory()->post->create( [
+				'post_type'     => 'popup',
+				'post_status'   => $status,
+				'post_password' => 'publish' === $status ? 'fixture-password' : '',
+				'post_content'  => 'CONFIDENTIAL FIXTURE',
+			] );
+			$controller = new \PopupMaker\Controllers\Frontend\Popups( \PopupMaker\plugin() );
+			$popup      = pum_get_popup( $id );
+			wp_set_current_user( 0 );
+			$controller->preload_popup( $popup, true );
+			$this->assertNull( $controller->get_content_cache( $id ) );
+
+			wp_set_current_user( $admin );
+			$_GET = [
+				'popup'         => (string) $id,
+				'popup_preview' => wp_create_nonce( 'popup-preview' ),
+			];
+			try {
+				$controller->preload_popup( $popup, true );
+				$this->assertStringContainsString( 'CONFIDENTIAL FIXTURE', $controller->get_content_cache( $id ) );
+			} finally {
+				$_GET = [];
+				wp_set_current_user( 0 );
+			}
+		}
+	}
+
+	/**
 	 * Legacy getters reuse models already queried by the frontend controller.
 	 */
 	public function test_legacy_getter_reuses_queried_popup_model() {
