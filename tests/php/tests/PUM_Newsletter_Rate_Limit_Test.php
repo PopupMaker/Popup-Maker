@@ -39,6 +39,31 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 		parent::tear_down();
 	}
 
+	public function test_network_and_email_counters_keep_their_original_deadline() {
+		wp_set_current_user( 0 );
+		remove_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'limit' ] );
+		$keys     = [ 'pum_sub_rl_' . wp_hash( '192.0.2.23' ), 'pum_sub_em_' . wp_hash( 'test@example.org' ) ];
+		$deadline = time() + 60;
+		foreach ( $keys as $key ) {
+			set_transient( $key, [
+				'count'   => 1,
+				'expires' => $deadline,
+			], 60 );
+		}
+		$_POST = [
+			'values' => [
+				'email'    => 'test@example.org',
+				'provider' => 'none',
+			],
+		];
+		$this->submit();
+		foreach ( $keys as $key ) {
+			$state = get_transient( $key );
+			$this->assertSame( 2, $state['count'] );
+			$this->assertSame( $deadline, $state['expires'] );
+		}
+	}
+
 	public function limit() {
 		return [
 			'max'    => 1,
@@ -81,6 +106,17 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 		$this->assertSame( 'test_stop', $first['data']['errors'][0]['code'] );
 		$second = $this->submit();
 		$this->assertSame( 'rate_limited', $second['data']['errors'][0]['code'] );
+		$this->assertSame( 1, $this->overrides );
+	}
+
+	public function test_query_string_and_array_share_the_email_limit() {
+		remove_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'limit' ] );
+		add_filter( 'popup_maker/newsletter/email_rate_limit', [ $this, 'limit' ] );
+		wp_set_current_user( 0 );
+		$_POST = [ 'values' => 'Email=test%40example.org&provider=none' ];
+		$this->assertSame( 'test_stop', $this->submit()['data']['errors'][0]['code'] );
+		$_POST['values'] = [ 'email' => 'test@example.org' ];
+		$this->assertSame( 'rate_limited', $this->submit()['data']['errors'][0]['code'] );
 		$this->assertSame( 1, $this->overrides );
 	}
 

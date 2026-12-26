@@ -76,8 +76,9 @@ class PUM_Newsletters {
 		// Ignored because this form is shown on heavily cached pages to non-logged in users primarily. Values will be sanitized before usage.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$values = isset( $_REQUEST['values'] ) ? wp_unslash( $_REQUEST['values'] ) : [];
-		$email  = is_array( $values ) && isset( $values['email'] ) ? $values['email'] : null;
-		if ( null === $email && is_array( $values ) ) {
+		$values = wp_parse_args( $values );
+		$email  = isset( $values['email'] ) ? $values['email'] : null;
+		if ( null === $email ) {
 			foreach ( $values as $key => $value ) {
 				if ( is_string( $key ) && 'email' === strtolower( $key ) ) {
 					$email = $value;
@@ -166,13 +167,7 @@ class PUM_Newsletters {
 			return false;
 		}
 
-		$key   = 'pum_sub_rl_' . wp_hash( $ip );
-		$count = (int) get_transient( $key );
-		if ( $count >= $max ) {
-			return true;
-		}
-		set_transient( $key, $count + 1, $window );
-		return false;
+		return self::limit_requests( 'pum_sub_rl_' . wp_hash( $ip ), $max, $window );
 	}
 
 	/**
@@ -205,12 +200,33 @@ class PUM_Newsletters {
 			return false;
 		}
 
-		$key   = 'pum_sub_em_' . wp_hash( $email );
-		$count = (int) get_transient( $key );
-		if ( $count >= $max ) {
+		return self::limit_requests( 'pum_sub_em_' . wp_hash( $email ), $max, $window );
+	}
+
+	/**
+	 * Count attempts without extending the window on each submission.
+	 *
+	 * @param string $key    Transient name.
+	 * @param int    $max    Allowed attempts.
+	 * @param int    $window Window in seconds.
+	 * @return bool Whether the limit has been reached.
+	 */
+	private static function limit_requests( $key, $max, $window ) {
+		$state = get_transient( $key );
+		$now   = time();
+		if ( ! isset( $state['count'], $state['expires'] ) || $state['expires'] <= $now ) {
+			$state = [
+				'count'   => 0,
+				'expires' => $now + $window,
+			];
+		}
+
+		if ( $state['count'] >= $max ) {
 			return true;
 		}
-		set_transient( $key, $count + 1, $window );
+
+		++$state['count'];
+		set_transient( $key, $state, $state['expires'] - $now );
 		return false;
 	}
 
