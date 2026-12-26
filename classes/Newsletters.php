@@ -111,7 +111,7 @@ class PUM_Newsletters {
 
 		$response = [];
 
-		// Process the submission and pass the $response array as a reference variable so data can be added..
+		// Providers can add fields to the response by reference.
 		do_action_ref_array( 'pum_sub_form_submission', [ $values, &$response, &self::$errors ] );
 
 		$error_code = self::$errors->get_error_code();
@@ -131,8 +131,6 @@ class PUM_Newsletters {
 		} else {
 			do_action( 'pum_sub_form_success', $values );
 
-			// Do not disclose whether an address is already on a provider's list.
-			unset( $response['already_subscribed'] );
 			$response['message'] = pum_get_newsletter_provider_message( $values['provider'], 'success', $values );
 			self::send_success( $response );
 		}
@@ -243,6 +241,8 @@ class PUM_Newsletters {
 	 * @param array|mixed $response
 	 */
 	public static function send_success( $response = [] ) {
+		// Do not disclose whether an address is already on a provider's list.
+		unset( $response['already_subscribed'] );
 		wp_send_json_success( array_filter( $response ) );
 		die;
 	}

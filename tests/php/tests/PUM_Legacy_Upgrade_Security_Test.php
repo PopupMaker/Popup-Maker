@@ -1,5 +1,9 @@
 <?php
-/** Security tests for the legacy upgrade request. */
+/**
+ * Security tests for the legacy upgrade request.
+ *
+ * @package PopupMaker
+ */
 
 /** @group ajax */
 class PUM_Legacy_Upgrade_Security_Test extends WP_Ajax_UnitTestCase {
@@ -18,7 +22,11 @@ class PUM_Legacy_Upgrade_Security_Test extends WP_Ajax_UnitTestCase {
 	public function test_upgrade_state_requires_capability_and_nonce() {
 		$upgrades = new PUM_Admin_Upgrades();
 		$this->_setRole( 'subscriber' );
-		$_REQUEST = [ 'action' => 'pum_trigger_upgrades', 'step' => 9, 'nonce' => wp_create_nonce( 'pum_trigger_upgrades' ) ];
+		$_REQUEST = [
+			'action' => 'pum_trigger_upgrades',
+			'step'   => 9,
+			'nonce'  => wp_create_nonce( 'pum_trigger_upgrades' ),
+		];
 		$upgrades->process_upgrade_args();
 		$this->assertFalse( get_option( 'pum_doing_upgrade' ) );
 
@@ -38,9 +46,16 @@ class PUM_Legacy_Upgrade_Security_Test extends WP_Ajax_UnitTestCase {
 	public function test_admin_page_resumes_saved_state_and_ignores_query_arguments() {
 		remove_filter( 'wp_doing_ajax', '__return_true' );
 		$this->_setRole( 'administrator' );
-		update_option( 'pum_doing_upgrade', [ 'pum-upgrade' => '6', 'step' => 3, 'number' => 20 ] );
+		update_option( 'pum_doing_upgrade', [
+			'pum-upgrade' => '6',
+			'step'        => 3,
+			'number'      => 20,
+		] );
 		$_GET     = [ 'page' => 'pum-upgrades' ];
-		$_REQUEST = [ 'page' => 'pum-upgrades', 'step' => 999 ];
+		$_REQUEST = [
+			'page' => 'pum-upgrades',
+			'step' => 999,
+		];
 		$upgrades = new PUM_Admin_Upgrades();
 		$upgrades->process_upgrade_args();
 		$this->assertSame( 3, $upgrades->get_arg( 'step' ) );

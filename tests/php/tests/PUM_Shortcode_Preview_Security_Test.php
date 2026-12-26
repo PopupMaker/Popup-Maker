@@ -1,5 +1,9 @@
 <?php
-/** Security tests for shortcode previews. */
+/**
+ * Security tests for shortcode previews.
+ *
+ * @package PopupMaker
+ */
 
 /** @group ajax */
 class PUM_Shortcode_Preview_Security_Test extends WP_Ajax_UnitTestCase {
@@ -51,7 +55,10 @@ class PUM_Shortcode_Preview_Security_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	private function preview( $shortcode ) {
-		$post_id = self::factory()->post->create( [ 'post_author' => get_current_user_id(), 'post_status' => 'draft' ] );
+		$post_id = self::factory()->post->create( [
+			'post_author' => get_current_user_id(),
+			'post_status' => 'draft',
+		] );
 		$_POST   = [
 			'nonce'     => wp_create_nonce( 'pum-shortcode-ui-nonce' ),
 			'tag'       => 'popup_close',

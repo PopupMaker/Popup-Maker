@@ -2,12 +2,23 @@
 
 ## Unreleased
 
+## v1.25.1 - 2026-12-26
+
 **Security**
 
--   Added permission checks to object searches & prevented unpublished or password-protected popups from loading on the frontend.
--   Added nonce checks to legacy upgrades & restricted which shortcodes can run in previews.
--   Added rate limits to subscription forms to reduce spam.
--   Subscription forms now show the same success message for new and existing subscribers.
+-   Prevented Popup Maker from running shortcodes a second time in content already rendered by a page builder.
+-   Restricted editor searches to content the current user can access.
+-   Restricted which nested shortcodes can run in previews based on the editor’s permissions.
+-   Added request verification to legacy database upgrades.
+
+**Fixes**
+
+-   Fixed a bug that could load unpublished or password-protected popups for visitors who could not view them.
+
+**Improvements**
+
+-   Limited repeated newsletter signups to reduce spam.
+-   Newsletter forms now show the same confirmation whether an email address is new or already subscribed.
 
 ## v1.25.0 - 2026-09-10
 

@@ -117,7 +117,7 @@ class PUM_Newsletters_Test extends WP_UnitTestCase {
 		wp_set_current_user( $user_id );
 		$db = PUM_DB_Subscribers::instance();
 		$db->create_table();
-		$previous = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? $_SERVER['HTTP_SEC_FETCH_SITE'] : null;
+		$previous                       = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) : null;
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		try {
 			PUM_Newsletters::record_submission( [ 'email' => 'cross-site@example.com' ] );
@@ -140,7 +140,7 @@ class PUM_Newsletters_Test extends WP_UnitTestCase {
 		wp_set_current_user( $user_id );
 		$db = PUM_DB_Subscribers::instance();
 		$db->create_table();
-		$previous = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? $_SERVER['HTTP_SEC_FETCH_SITE'] : null;
+		$previous                       = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) : null;
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		try {
 			PUM_Newsletters::record_submission( [ 'email' => 'same-origin@example.com' ] );

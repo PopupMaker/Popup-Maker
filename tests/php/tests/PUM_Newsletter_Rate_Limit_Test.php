@@ -1,17 +1,21 @@
 <?php
-/** Public newsletter submission abuse regression tests. */
+/**
+ * Public newsletter submission abuse regression tests.
+ *
+ * @package PopupMaker
+ */
 
 /** @group ajax */
 class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	private $old_ip;
-	private $overrides = 0;
+	private $overrides         = 0;
 	private $simulate_existing = false;
 
 	public function set_up() {
 		parent::set_up();
-		$this->old_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : null;
+		$this->old_ip           = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null;
 		$_SERVER['REMOTE_ADDR'] = '192.0.2.23';
-		delete_transient( 'pum_sub_rl_' . wp_hash( $_SERVER['REMOTE_ADDR'] ) );
+		delete_transient( 'pum_sub_rl_' . wp_hash( '192.0.2.23' ) );
 		add_filter( 'popup_maker/newsletter/rate_limit', [ $this, 'limit' ] );
 		add_filter( 'pum_sub_form_validation', [ $this, 'stop_before_provider' ], 999 );
 		add_action( 'pum_sub_form_ajax_override', [ $this, 'record_override' ] );
@@ -19,7 +23,7 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	public function tear_down() {
-		delete_transient( 'pum_sub_rl_' . wp_hash( $_SERVER['REMOTE_ADDR'] ) );
+		delete_transient( 'pum_sub_rl_' . wp_hash( '192.0.2.23' ) );
 		delete_transient( 'pum_sub_rl_' . wp_hash( '192.0.2.23' ) );
 		delete_transient( 'pum_sub_em_' . wp_hash( 'test@example.org' ) );
 		if ( null === $this->old_ip ) {
@@ -36,7 +40,10 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	public function limit() {
-		return [ 'max' => 1, 'window' => 600 ];
+		return [
+			'max'    => 1,
+			'window' => 600,
+		];
 	}
 
 	public function stop_before_provider( $errors ) {
@@ -56,12 +63,20 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	}
 
 	public function no_limit() {
-		return [ 'max' => 0, 'window' => 600 ];
+		return [
+			'max'    => 0,
+			'window' => 600,
+		];
 	}
 
 	public function test_repeated_public_submissions_are_throttled() {
 		wp_set_current_user( 0 );
-		$_POST = [ 'values' => [ 'email' => 'test@example.org', 'provider' => 'none' ] ];
+		$_POST = [
+			'values' => [
+				'email'    => 'test@example.org',
+				'provider' => 'none',
+			],
+		];
 		$first = $this->submit();
 		$this->assertSame( 'test_stop', $first['data']['errors'][0]['code'] );
 		$second = $this->submit();
@@ -72,10 +87,18 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 	public function test_same_email_is_throttled_across_network_addresses() {
 		add_filter( 'popup_maker/newsletter/email_rate_limit', [ $this, 'limit' ] );
 		wp_set_current_user( 0 );
-		$_POST = [ 'values' => [ 'email' => 'Test@example.org', 'provider' => 'none' ] ];
+		$_POST = [
+			'values' => [
+				'email'    => 'Test@example.org',
+				'provider' => 'none',
+			],
+		];
 		$this->assertSame( 'test_stop', $this->submit()['data']['errors'][0]['code'] );
 		$_SERVER['REMOTE_ADDR'] = '192.0.2.24';
-		$_POST['values'] = [ 'Email' => 'test@example.org', 'provider' => 'none' ];
+		$_POST['values']        = [
+			'Email'    => 'test@example.org',
+			'provider' => 'none',
+		];
 		$this->assertSame( 'rate_limited', $this->submit()['data']['errors'][0]['code'] );
 		$this->assertSame( 1, $this->overrides );
 	}
@@ -88,11 +111,16 @@ class PUM_Newsletter_Rate_Limit_Test extends WP_Ajax_UnitTestCase {
 		add_filter( 'popup_maker/newsletter/email_rate_limit', [ $this, 'no_limit' ] );
 		add_action( 'pum_sub_form_submission', [ $this, 'simulate_provider' ], 10, 3 );
 		wp_set_current_user( 0 );
-		$_POST = [ 'values' => [ 'email' => 'test@example.org', 'provider' => 'none' ] ];
+		$_POST = [
+			'values' => [
+				'email'    => 'test@example.org',
+				'provider' => 'none',
+			],
+		];
 		try {
-			$new = $this->submit();
+			$new                     = $this->submit();
 			$this->simulate_existing = true;
-			$existing = $this->submit();
+			$existing                = $this->submit();
 			$this->assertTrue( $new['success'] );
 			$this->assertSame( $new, $existing );
 			$this->assertArrayNotHasKey( 'already_subscribed', $existing['data'] );
