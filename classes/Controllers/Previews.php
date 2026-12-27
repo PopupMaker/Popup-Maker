@@ -138,7 +138,7 @@ class Previews extends Controller {
 		$popups = $this->container->get_controller( 'Frontend\Popups' );
 
 		if ( $popups instanceof \PopupMaker\Controllers\Frontend\Popups ) {
-			$popups->preload_popup( $popup );
+			$popups->preload_popup( $popup, true );
 		}
 	}
 

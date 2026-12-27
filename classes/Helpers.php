@@ -207,6 +207,77 @@ class PUM_Helpers {
 	}
 
 	/**
+	 * Query object-picker posts without exposing other users' unpublished records.
+	 *
+	 * Apply visibility in SQL so pagination and totals cannot reveal hidden records.
+	 * Keep the legacy select-list helper unchanged for non-picker callers.
+	 *
+	 * @param string              $post_type Registered post type.
+	 * @param array<string,mixed> $args Query arguments.
+	 * @param bool                $include_total Whether to include the total.
+	 * @return array
+	 */
+	public static function object_search_post_type_query( $post_type, $args = [], $include_total = false ) {
+		global $wpdb;
+
+		$object = get_post_type_object( $post_type );
+		if ( ! $object || ! current_user_can( $object->cap->edit_posts ) || ( 'attachment' === $post_type && ! current_user_can( 'upload_files' ) ) ) {
+			return $include_total ? [
+				'items'       => [],
+				'total_count' => 0,
+			] : [];
+		}
+
+		$author   = $wpdb->prepare( '%i.post_author = %d', $wpdb->posts, get_current_user_id() );
+		$rules    = [];
+		$statuses = get_post_stati( [ 'internal' => false ], 'objects' );
+
+		foreach ( $statuses as $status => $status_object ) {
+			$rule = $wpdb->prepare( '%i.post_status = %s', $wpdb->posts, $status );
+			if ( $status_object->public ) {
+				$rules[] = $rule;
+				continue;
+			}
+
+			$can_read_others = $status_object->private
+				? current_user_can( $object->cap->read_private_posts )
+				: current_user_can( $object->cap->edit_others_posts );
+
+			// Scheduled posts require the same edit capability as published posts.
+			if ( 'future' === $status && ! current_user_can( $object->cap->edit_published_posts ) ) {
+				continue;
+			}
+
+			$rules[] = $can_read_others ? $rule : "( $rule AND $author )";
+		}
+
+		if ( 'attachment' === $post_type ) {
+			$rules[] = $wpdb->prepare( '%i.post_status = %s', $wpdb->posts, 'inherit' );
+		}
+
+		// Scope both the SQL filter and the legacy helper's cache to this user.
+		$args['pum_object_search_user']       = get_current_user_id();
+		$args['post_status']                  = array_keys( $statuses );
+		$args['suppress_filters']             = false;
+		$args['pum_object_search_blog']       = get_current_blog_id();
+		$args['pum_object_search_visibility'] = $rules;
+		$visibility                           = '( ' . implode( ' OR ', $rules ) . ' )';
+		$query_filter                         = static function ( $where, $query ) use ( $visibility ) {
+			if ( $query->get( 'pum_object_search_user' ) === get_current_user_id() ) {
+				$where .= ' AND ' . $visibility;
+			}
+			return $where;
+		};
+
+		add_filter( 'posts_where', $query_filter, 10, 2 );
+		try {
+			return self::post_type_selectlist_query( $post_type, $args, $include_total );
+		} finally {
+			remove_filter( 'posts_where', $query_filter, 10 );
+		}
+	}
+
+	/**
 	 * Query taxonomy terms for selectlist options.
 	 *
 	 * @param string[]|string     $taxonomies Taxonomy name(s) to query.

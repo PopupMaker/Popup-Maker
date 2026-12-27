@@ -11,6 +11,70 @@
 class Frontend_Popups_Controller_Test extends WP_UnitTestCase {
 
 	/**
+	 * Private popups are available only to authorized readers on the frontend.
+	 */
+	public function test_private_popup_preload_respects_read_permission() {
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		$id    = self::factory()->post->create( [
+			'post_type'    => 'popup',
+			'post_status'  => 'private',
+			'post_author'  => $admin,
+			'post_content' => 'PRIVATE POPUP FIXTURE',
+		] );
+		update_post_meta( $id, 'popup_enabled', 1 );
+
+		try {
+			foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), $admin ] as $user_id ) {
+				wp_set_current_user( $user_id );
+				$controller = new \PopupMaker\Controllers\Frontend\Popups( \PopupMaker\plugin() );
+				$controller->preload_popups();
+				if ( $admin === $user_id ) {
+					$this->assertStringContainsString( 'PRIVATE POPUP FIXTURE', $controller->get_content_cache( $id ) );
+				} else {
+					$this->assertNull( $controller->get_queried_popup( $id ) );
+					$controller->preload_popup( pum_get_popup( $id ) );
+					$this->assertNull( $controller->get_content_cache( $id ) );
+				}
+			}
+		} finally {
+			wp_set_current_user( 0 );
+		}
+	}
+
+	/**
+	 * Direct/manual preloading cannot expose private, draft or locked content.
+	 */
+	public function test_preload_enforces_visibility_without_blocking_editor_previews() {
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		foreach ( [ 'private', 'draft', 'publish' ] as $status ) {
+			$id         = self::factory()->post->create( [
+				'post_type'     => 'popup',
+				'post_status'   => $status,
+				'post_password' => 'publish' === $status ? 'fixture-password' : '',
+				'post_content'  => 'CONFIDENTIAL FIXTURE',
+			] );
+			$controller = new \PopupMaker\Controllers\Frontend\Popups( \PopupMaker\plugin() );
+			$popup      = pum_get_popup( $id );
+			wp_set_current_user( 0 );
+			$controller->preload_popup( $popup, true );
+			$this->assertNull( $controller->get_content_cache( $id ) );
+
+			wp_set_current_user( $admin );
+			$_GET = [
+				'popup'         => (string) $id,
+				'popup_preview' => wp_create_nonce( 'popup-preview' ),
+			];
+			try {
+				$controller->preload_popup( $popup, true );
+				$this->assertStringContainsString( 'CONFIDENTIAL FIXTURE', $controller->get_content_cache( $id ) );
+			} finally {
+				$_GET = [];
+				wp_set_current_user( 0 );
+			}
+		}
+	}
+
+	/**
 	 * Legacy getters reuse models already queried by the frontend controller.
 	 */
 	public function test_legacy_getter_reuses_queried_popup_model() {

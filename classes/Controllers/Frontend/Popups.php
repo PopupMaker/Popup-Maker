@@ -119,6 +119,10 @@ class Popups extends Controller {
 		] );
 
 		foreach ( $popups as $popup ) {
+			if ( $popup->is_private() && ! current_user_can( 'read_post', $popup->ID ) ) {
+				continue;
+			}
+
 			$queried_popup = $this->get_queried_popup( $popup->ID );
 
 			if ( pum_is_popup( $queried_popup ) ) {
@@ -288,11 +292,20 @@ class Popups extends Controller {
 	/**
 	 * Enqueues popup
 	 *
-	 * @param Popup $popup
+	 * @param Popup $popup Popup model.
+	 * @param bool  $preview Whether an authorized editor is requesting a preview.
 	 *
 	 * @return void
 	 */
-	public function preload_popup( $popup ) {
+	public function preload_popup( $popup, $preview = false ) {
+		// Preview callers validate their nonce or builder context before reaching here.
+		$is_preview = true === $preview && current_user_can( 'edit_post', $popup->ID );
+		$can_read   = $popup->is_published() || ( $popup->is_private() && current_user_can( 'read_post', $popup->ID ) );
+
+		if ( ! $is_preview && ( ! $can_read || post_password_required( $popup->ID ) ) ) {
+			return;
+		}
+
 		// Bail early if the popup is preloaded already.
 		if ( in_array( $popup->ID, $this->enqueued, true ) ) {
 			return;

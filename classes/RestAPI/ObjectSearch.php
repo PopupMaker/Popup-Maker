@@ -198,7 +198,7 @@ class ObjectSearch extends WP_REST_Controller {
 		];
 
 		if ( ! empty( $included ) ) {
-			$included_query = \PUM_Helpers::post_type_selectlist_query(
+			$included_query = \PUM_Helpers::object_search_post_type_query(
 				$post_type,
 				[
 					'post__in'       => $included,
@@ -217,7 +217,7 @@ class ObjectSearch extends WP_REST_Controller {
 			$results['total_count'] += (int) $included_query['total_count'];
 		}
 
-		$query = \PUM_Helpers::post_type_selectlist_query(
+		$query = \PUM_Helpers::object_search_post_type_query(
 			$post_type,
 			[
 				's'              => $request->get_param( 's' ),
