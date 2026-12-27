@@ -67,17 +67,19 @@ class Assets extends Controller {
 
 		$packages = [
 			'addons-page'         => [
-				'bundled' => false,
-				'handle'  => 'popup-maker-addons-page',
-				'styles'  => true,
+				'bundled'   => false,
+				'handle'    => 'popup-maker-addons-page',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components', 'dashicons' ],
 			],
 			'admin-bar'           => [
-				'bundled'  => false,
-				'handle'   => 'popup-maker-admin-bar',
-				'styles'   => true,
-				'deps'     => [ 'popup-maker-site' ],
-				'varsName' => 'popupMakerAdminBar',
-				'vars'     => [
+				'bundled'   => false,
+				'handle'    => 'popup-maker-admin-bar',
+				'styles'    => true,
+				'styleDeps' => [ 'dashicons' ],
+				'deps'      => [ 'popup-maker-site' ],
+				'varsName'  => 'popupMakerAdminBar',
+				'vars'      => [
 					'i18n' => [
 						'instructions' => __( 'Click Start Selection, then click a page element (text, button, image, etc.) to get its CSS selector.', 'popup-maker' ),
 						'results'      => _x( 'Selector', 'JS alert for CSS get selector tool', 'popup-maker' ),
@@ -93,17 +95,19 @@ class Assets extends Controller {
 				'styles'  => true,
 			],
 			'admin-notifications' => [
-				'bundled' => false,
-				'handle'  => 'popup-maker-admin-notifications',
-				'styles'  => true,
+				'bundled'   => false,
+				'handle'    => 'popup-maker-admin-notifications',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components', 'dashicons' ],
 			],
 			'block-editor'        => [
-				'bundled'  => false,
-				'handle'   => 'popup-maker-block-editor',
-				'styles'   => true,
-				'deps'     => [],
-				'varsName' => 'popupMakerBlockEditor',
-				'vars'     => function () {
+				'bundled'   => false,
+				'handle'    => 'popup-maker-block-editor',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components', 'wp-block-editor' ],
+				'deps'      => [],
+				'varsName'  => 'popupMakerBlockEditor',
+				'vars'      => function () {
 					return [
 						'cta_types'                  => $this->container->get( 'cta_types' )->get_as_array(),
 						// Preserve the original models for extensions that filter these variables.
@@ -125,6 +129,7 @@ class Assets extends Controller {
 				'bundled'      => false,
 				'handle'       => 'popup-maker-block-library',
 				'styles'       => true,
+				'styleDeps'    => [ 'wp-components', 'wp-block-editor' ],
 				'block_styles' => true,
 				'varsName'     => 'popupMakerBlockLibrary',
 				'vars'         => function () {
@@ -142,11 +147,12 @@ class Assets extends Controller {
 				'styleDeps' => [ 'popup-maker-site' ],
 			],
 			'components'          => [
-				'bundled'  => false,
-				'handle'   => 'popup-maker-components',
-				'styles'   => true,
-				'varsName' => 'popupMakerComponents',
-				'vars'     => function () {
+				'bundled'   => false,
+				'handle'    => 'popup-maker-components',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components', 'dashicons' ],
+				'varsName'  => 'popupMakerComponents',
+				'vars'      => function () {
 					return [
 						// Preserve the original models for extensions that filter these variables.
 						'popups' => false !== has_filter( 'popup_maker/components_localized_vars' ) ? \pum_get_all_popups() : $this->get_popup_choices(),
@@ -182,22 +188,24 @@ class Assets extends Controller {
 				},
 			],
 			'cta-admin'           => [
-				'bundled'  => false,
-				'handle'   => 'popup-maker-cta-admin',
-				'styles'   => true,
-				'varsName' => 'popupMakerCtaAdmin',
-				'vars'     => function () {
+				'bundled'   => false,
+				'handle'    => 'popup-maker-cta-admin',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components' ],
+				'varsName'  => 'popupMakerCtaAdmin',
+				'vars'      => function () {
 					return [
 						'cta_types' => $this->container->get( 'cta_types' )->get_as_array(),
 					];
 				},
 			],
 			'cta-editor'          => [
-				'bundled'  => false,
-				'handle'   => 'popup-maker-cta-editor',
-				'styles'   => true,
-				'varsName' => 'popupMakerCtaEditor',
-				'vars'     => function () {
+				'bundled'   => false,
+				'handle'    => 'popup-maker-cta-editor',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components' ],
+				'varsName'  => 'popupMakerCtaEditor',
+				'vars'      => function () {
 					return [
 						'cta_types' => $this->container->get( 'cta_types' )->get_as_array(),
 					];
@@ -240,9 +248,10 @@ class Assets extends Controller {
 				// 'vars'     => [],
 			],
 			'layout'              => [
-				'bundled' => false,
-				'handle'  => 'popup-maker-layout',
-				'styles'  => true,
+				'bundled'   => false,
+				'handle'    => 'popup-maker-layout',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components' ],
 				// 'varsName' => 'popupMakerLayout',
 				// 'vars'     => [],
 			],
@@ -259,9 +268,10 @@ class Assets extends Controller {
 				// 'vars'     => [],
 			],
 			'skeleton'            => [
-				'bundled' => false,
-				'handle'  => 'popup-maker-skeleton',
-				'styles'  => true,
+				'bundled'   => false,
+				'handle'    => 'popup-maker-skeleton',
+				'styles'    => true,
+				'styleDeps' => [ 'wp-components' ],
 			],
 			'use-query-params'    => [
 				'bundled' => false,
@@ -369,7 +379,7 @@ class Assets extends Controller {
 				$css_file = $this->container->get_url( "$path/$package{$rtl}.css" );
 				$css_deps = isset( $package_data['styleDeps'] )
 					? (array) $package_data['styleDeps']
-					: [ 'wp-components', 'wp-block-editor', 'dashicons' ];
+					: ( $bundled ? [] : [ 'wp-components', 'wp-block-editor', 'dashicons' ] );
 
 				if ( $bundled ) {
 					pum_register_style( $handle, $css_file, $css_deps, $meta['version'] );
@@ -383,13 +393,12 @@ class Assets extends Controller {
 
 			if ( isset( $package_data['block_styles'] ) && $package_data['block_styles'] && file_exists( $block_css_path ) ) {
 				$block_css_file = $this->container->get_url( "$path/$package-style{$rtl}.css" );
-				// Front-end block styles must not pull in editor-only stylesheets (wp-block-editor, wp-components, wp-preferences).
-				$block_css_deps = is_admin() ? [ 'wp-block-editor' ] : [];
+				// Shared block styles are used on the frontend and in the editor.
 
 				if ( $bundled ) {
-					pum_register_style( $handle . '-style', $block_css_file, $block_css_deps, $meta['version'] );
+					pum_register_style( $handle . '-style', $block_css_file, [], $meta['version'] );
 				} else {
-					wp_register_style( $handle . '-style', $block_css_file, $block_css_deps, $meta['version'] );
+					wp_register_style( $handle . '-style', $block_css_file, [], $meta['version'] );
 				}
 			}
 
