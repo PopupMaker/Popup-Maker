@@ -44,7 +44,6 @@ class PUM_Admin_Ajax {
 			$_REQUEST,
 			[
 				'popupID' => 0,
-				'active'  => 1,
 			]
 		);
 
@@ -54,13 +53,15 @@ class PUM_Admin_Ajax {
 			wp_send_json_error( __( 'Invalid popup ID provided.', 'popup-maker' ) );
 		}
 
-		// Ensures active state is 0 or 1.
-		$enabled = intval( $args['enabled'] );
-		if ( ! in_array( $enabled, [ 0, 1 ], true ) ) {
+		// Ensures enabled state was provided and is 0 or 1.
+		$enabled = $args['enabled'] ?? null;
+		if ( ! in_array( $enabled, [ '0', '1', 0, 1 ], true ) ) {
 			wp_send_json_error( __( 'Invalid enabled state provided.', 'popup-maker' ) );
 		}
 
-		// Dissallow if user cannot edit this popup.
+		$enabled = (int) $enabled;
+
+		// Disallow if user cannot edit this popup.
 		if ( ! current_user_can( 'edit_post', $popup_id ) ) {
 			wp_send_json_error( __( 'You do not have permission to edit this popup.', 'popup-maker' ) );
 		}
@@ -69,8 +70,8 @@ class PUM_Admin_Ajax {
 		$popup    = pum_get_popup( $popup_id );
 		$previous = $popup->get_meta( 'enabled' );
 
-		// If value is the same, bail now.
-		if ( $previous === $enabled ) {
+		// Only an explicitly saved state can be a no-op. Legacy popups default to enabled.
+		if ( '' !== $previous && false !== $previous && (int) $previous === $enabled ) {
 			wp_send_json_success();
 		}
 
@@ -78,8 +79,8 @@ class PUM_Admin_Ajax {
 		$results = $popup->update_meta( 'enabled', $enabled );
 
 		if ( false === $results ) {
-			wp_send_json_error( __( 'Error updating enabled state.', 'popup-maker' ) );
 			pum_log_message( "Error updating enabled state on $popup_id. Previous value: $previous. New value: $enabled" );
+			wp_send_json_error( __( 'Error updating enabled state.', 'popup-maker' ) );
 		} else {
 			wp_send_json_success();
 		}
