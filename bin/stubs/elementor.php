@@ -57,6 +57,15 @@ namespace Elementor {
 		}
 	}
 
+	/** Elementor HTML attribute utilities. */
+	class Utils {
+		/**
+		 * @param array<string, string|array<int, string>> $attributes HTML attributes.
+		 * @return string
+		 */
+		public static function render_html_attributes( array $attributes ) {}
+	}
+
 }
 
 namespace Elementor\Core\Base {
