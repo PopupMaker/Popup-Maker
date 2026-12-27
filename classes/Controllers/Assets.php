@@ -379,7 +379,7 @@ class Assets extends Controller {
 				$css_file = $this->container->get_url( "$path/$package{$rtl}.css" );
 				$css_deps = isset( $package_data['styleDeps'] )
 					? (array) $package_data['styleDeps']
-					: [];
+					: ( $bundled ? [] : [ 'wp-components', 'wp-block-editor', 'dashicons' ] );
 
 				if ( $bundled ) {
 					pum_register_style( $handle, $css_file, $css_deps, $meta['version'] );
