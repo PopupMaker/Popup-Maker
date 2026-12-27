@@ -5,9 +5,9 @@ Plugin URI: https://wppopupmaker.com/?utm_campaign=readme&utm_medium=referral&ut
 Donate link:
 Tags:  marketing, popup, popups, optin, conversion
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.25.0
+Stable tag: 1.25.1
 License: GPLv2 or later
 License URI:  http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -274,6 +274,24 @@ For the latest updates and release information:
 * Join our [community](https://wppopupmaker.com/community/) for important release announcements and discussions
 * Visit our [changelog](https://wppopupmaker.com/changelog/) for detailed version history
 * View our [complete development changelog](https://github.com/PopupMaker/Popup-Maker/blob/master/CHANGELOG.md)
+
+= 1.25.1 - 2026-12-26 =
+
+**Security**
+
+-   Prevented Popup Maker from running shortcodes a second time in content already rendered by a page builder.
+-   Restricted editor searches to content the current user can access.
+-   Restricted which nested shortcodes can run in previews based on the editor’s permissions.
+-   Added request verification to legacy database upgrades.
+
+**Fixes**
+
+-   Fixed a bug that could load unpublished or password-protected popups for visitors who could not view them.
+
+**Improvements**
+
+-   Limited repeated newsletter signups to reduce spam.
+-   Newsletter forms now show the same confirmation whether an email address is new or already subscribed.
 
 = 1.25.0 - 2026-09-10 =
 
