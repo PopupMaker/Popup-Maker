@@ -79,7 +79,7 @@
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.8",
-		"@wordpress/e2e-test-utils-playwright": "^1.52.0",
+		"@wordpress/e2e-test-utils-playwright": "^3.5.1",
 		"@wordpress/env": "11.12.0",
 		"@wordpress/scripts": "^34.0.0",
 		"copy-webpack-plugin": "^14.0.0",
