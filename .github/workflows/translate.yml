@@ -394,7 +394,7 @@ jobs:
 
             - name: Preserve failed translation catalogs
               if: failure()
-              uses: actions/upload-artifact@v7
+              uses: actions/upload-artifact@v7.0.2
               with:
                   name: failed-translation-catalogs-${{ github.run_id }}
                   path: languages/
